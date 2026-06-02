@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Chemical Equilibrium - Study Interface</title>
+<style>
+    :root {
+        --primary: #6a1b9a;
+        --primary-light: #9c4dcc;
+        --primary-dark: #4a148c;
+        --bg: #f3e5f5;
+        --card-bg: #ffffff;
+        --text: #333333;
+        --text-light: #616161;
+        --border: #e1bee7;
+        --accent: #ab47bc;
+    }
+
+    * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    body {
+        display: flex;
+        height: 100vh;
+        background-color: var(--bg);
+        color: var(--text);
+    }
+
+    /* Sidebar */
+    .sidebar {
+        width: 280px;
+        background-color: var(--primary-dark);
+        color: white;
+        transition: transform 0.3s ease;
+        position: fixed;
+        top: 0;
+        left: 0;
+        height: 100vh;
+        overflow-y: auto;
+        z-index: 1000;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .sidebar.collapsed {
+        transform: translateX(-280px);
+    }
+
+    .sidebar-header {
+        padding: 20px;
+        background-color: var(--primary);
+        text-align: center;
+        border-bottom: 1px solid rgba(255,255,255,0.1);
+    }
+
+    .sidebar-header h2 {
+        font-size: 1.2rem;
+        margin-bottom: 5px;
+    }
+
+    .sidebar-header p {
+        font-size: 0.8rem;
+        opacity: 0.8;
+    }
+
+    .view-links {
+        display: flex;
+        flex-direction: column;
+        padding: 15px 0;
+        border-bottom: 1px solid rgba(255,255,255,0.1);
+    }
+
+    .view-link {
+        padding: 12px 20px;
+        color: white;
+        text-decoration: none;
+        font-weight: bold;
+        font-size: 0.95rem;
+        transition: background 0.2s;
+    }
+
+    .view-link:hover, .view-link.active {
+        background-color: var(--primary-light);
+    }
+
+    .nav-list {
+        list-style: none;
+        padding: 10px 0;
+    }
+
+    .nav-item {
+        padding: 10px 20px;
+    }
+
+    .nav-item a {
+        color: rgba(255,255,255,0.8);
+        text-decoration: none;
+        font-size: 0.9rem;
+        display: block;
+        transition: color 0.2s;
+    }
+
+    .nav-item a:hover, .nav-item a.active {
+        color: white;
+        font-weight: bold;
+    }
+
+    .nav-item.section {
+        padding-left: 20px;
+        font-weight: bold;
+        margin-top: 5px;
+    }
+
+    .nav-item.subsection {
+        padding-left: 35px;
+        font-size: 0.85rem;
+    }
+
+    /* Main Content */
+    .main-content {
+        margin-left: 280px;
+        flex: 1;
+        padding: 30px;
+        transition: margin-left 0.3s ease;
+        overflow-y: auto;
+    }
+
+    .main-content.expanded {
+        margin-left: 0;
+    }
+
+    .toggle-btn {
+        position: fixed;
+        top: 15px;
+        left: 15px;
+        background-color: var(--primary);
+        color: white;
+        border: none;
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        font-size: 1.2rem;
+        cursor: pointer;
+        z-index: 1001;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+    }
+
+    .content-section {
+        display: none;
+    }
+
+    .content-section.active {
+        display: block;
+    }
+
+    .card {
+        background-color: var(--card-bg);
+        border-radius: 8px;
+        padding: 25px;
+        margin-bottom: 25px;
+        box-shadow: 0 2px 8px rgba(106, 27, 154, 0.1);
+        border-left: 5px solid var(--primary-light);
+    }
+
+    h1 {
+        color: var(--primary-dark);
+        margin-bottom: 20px;
+        padding-bottom: 10px;
+        border-bottom: 2px solid var(--border);
+    }
+
+    h2 {
+        color: var(--primary);
+        margin-bottom: 15px;
+        font-size: 1.4rem;
+    }
+
+    h3 {
+        color: var(--primary-light);
+        margin-bottom: 10px;
+        font-size: 1.1rem;
+    }
+
+    p {
+        line-height: 1.6;
+        margin-bottom: 12px;
+        color: var(--text);
+    }
+
+    ul {
+        margin-left: 20px;
+        margin-bottom: 15px;
+    }
+
+    li {
+        margin-bottom: 8px;
+        line-height: 1.5;
+    }
+
+    .formula-box {
+        background-color: var(--bg);
+        padding: 15px;
+        border-radius: 5px;
+        margin: 15px 0;
+        border: 1px solid var(--border);
+    }
+
+    .formula-main {
+        font-size: 1.3rem;
+        font-weight: bold;
+        color: var(--primary-dark);
+        margin-bottom: 10px;
+        font-family: 'Times New Roman', serif;
+    }
+
+    .formula-detail {
+        font-size: 0.9rem;
+        color: var(--text-light);
+        margin-left: 15px;
+    }
+
+    .summary-point {
+        background: var(--bg);
+        padding: 10px 15px;
+        border-radius: 4px;
+        margin-bottom: 8px;
+        border-left: 3px solid var(--accent);
+        font-size: 0.95rem;
+    }
+
+    .highlight {
+        color: var(--primary-dark);
+        font-weight: bold;
+    }
+
+    @media (max-width: 768px) {
+        .sidebar {
+            transform: translateX(-280px);
+        }
+        .sidebar.open {
+            transform: translateX(0);
+        }
+        .main-content {
+            margin-left: 0;
+        }
+    }
+</style>
+</head>
+<body>
+
+<button class="toggle-btn" onclick="toggleSidebar()">☰</button>
+
+<nav class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+        <h2>Chemical Equilibrium</h2>
+        <p>Exam Study Interface</p>
+    </div>
+    <div class="view-links">
+        <a href="#notes" class="view-link active" onclick="showView('notes')">📝 Notes</a>
+        <a href="#formulas" class="view-link" onclick="showView('formulas')">📐 Formulas</a>
+        <a href="#summary" class="view-link" onclick="showView('summary')">⚡ Summary</a>
+    </div>
+    <ul class="nav-list">
+        <li class="nav-item section"><a href="#s3-1" onclick="navClick(this)">3.1 Concept of Equilibrium</a></li>
+        <li class="nav-item section"><a href="#s3-2" onclick="navClick(this)">3.2 Equilibrium Constant</a></li>
+        <li class="nav-item subsection"><a href="#s3-2a" onclick="navClick(this)">Interpreting K Values</a></li>
+        <li class="nav-item subsection"><a href="#s3-2b" onclick="navClick(this)">Manipulating K</a></li>
+        <li class="nav-item section"><a href="#s3-3" onclick="navClick(this)">3.3 Heterogeneous Equilibria</a></li>
+        <li class="nav-item subsection"><a href="#s3-3a" onclick="navClick(this)">Kp and Kc Conversion</a></li>
+        <li class="nav-item section"><a href="#s3-4" onclick="navClick(this)">3.4 Reaction Quotient (Q)</a></li>
+        <li class="nav-item section"><a href="#s3-5" onclick="navClick(this)">3.5 Solving Equilibrium Problems</a></li>
+        <li class="nav-item section"><a href="#s3-6" onclick="navClick(this)">3.6 Le Chatelier's Principle</a></li>
+        <li class="nav-item subsection"><a href="#s3-6a" onclick="navClick(this)">Concentration & Pressure</a></li>
+        <li class="nav-item subsection"><a href="#s3-6b" onclick="navClick(this)">Temperature & Catalysts</a></li>
+        <li class="nav-item section"><a href="#s3-7" onclick="navClick(this)">3.7 Solution Equilibria</a></li>
+        <li class="nav-item subsection"><a href="#s3-7a" onclick="navClick(this)">Common Ion Effect</a></li>
+    </ul>
+</nav>
+
+<main class="main-content" id="main-content">
+    
+    <!-- NOTES VIEW -->
+    <section id="notes" class="content-section active">
+        <h1>Chemical Equilibrium - Study Notes</h1>
+
+        <div class="card" id="s3-1">
+            <h2>3.1 Concept of Chemical Equilibrium</h2>
+            <p>Reactions can be <span class="highlight">irreversible</span> (proceed only forward until reactants run out) or <span class="highlight">reversible</span> (reactants form products, and products simultaneously react to form reactants).</p>
+            <h3>Dynamic Equilibrium</h3>
+            <p>In a reversible reaction, chemical equilibrium is the state where the forward and reverse reaction rates are equal. At this point, the <span class="highlight">concentrations of reactants and products remain constant</span> (they do not have to be equal, just unchanging).</p>
+        </div>
+
+        <div class="card" id="s3-2">
+            <h2>3.2 Equilibrium Constant Expression</h2>
+            <p>The equilibrium constant (K) expresses the ratio of product concentrations to reactant concentrations at equilibrium, each raised to the power of their stoichiometric coefficients.</p>
+            <ul>
+                <li><span class="highlight">K<sub>c</sub>:</span> Uses molarities (mol/L) for gases and aqueous species.</li>
+                <li><span class="highlight">K<sub>p</sub>:</span> Uses partial pressures (atm) for gaseous species.</li>
+            </ul>
+            
+            <h3 id="s3-2a">Interpreting K Values</h3>
+            <ul>
+                <li><strong>K &gt;&gt; 1 (K &gt; 100):</strong> Equilibrium favors products. Much more products than reactants at equilibrium.</li>
+                <li><strong>K &lt;&lt; 1 (K &lt; 0.01):</strong> Equilibrium favors reactants. Very few products formed.</li>
+                <li><strong>K ≈ 1 (0.01 &lt; K &lt; 100):</strong> Significant amounts of both reactants and products are present at equilibrium.</li>
+            </ul>
+
+            <h3 id="s3-2b">Manipulating K</h3>
+            <ul>
+                <li><strong>Reversing a reaction:</strong> New K = 1 / Original K</li>
+                <li><strong>Multiplying by a factor (n):</strong> New K = (Original K)<sup>n</sup></li>
+            </ul>
+        </div>
+
+        <div class="card" id="s3-3">
+            <h2>3.3 Heterogeneous Equilibria</h2>
+            <p><span class="highlight">Homogeneous equilibria</span> involve reactants and products all in the same phase. <span class="highlight">Heterogeneous equilibria</span> involve species in different phases.</p>
+            <h3>Key Rule</h3>
+            <p>In K expressions, <strong>pure solids and liquids are omitted</strong> (their concentration/activity is effectively 1). Only gases and aqueous solutions are included.</p>
+
+            <h3 id="s3-3a">Kp and Kc Conversion</h3>
+            <p>Using the ideal gas law (PV = nRT → P = MRT), we derive the relationship between K<sub>p</sub> and K<sub>c</sub>.</p>
+            <p>The conversion depends on the change in moles of gas: <strong>Δn = (moles of gaseous products) - (moles of gaseous reactants)</strong>.</p>
+        </div>
+
+        <div class="card" id="s3-4">
+            <h2>3.4 Reaction Quotient (Q)</h2>
+            <p>The reaction quotient (Q) is calculated the exact same way as K, but using <span class="highlight">initial or current concentrations</span> instead of equilibrium concentrations.</p>
+            <h3>Predicting Direction</h3>
+            <ul>
+                <li><strong>Q = K:</strong> The system is already at equilibrium.</li>
+                <li><strong>Q &gt; K:</strong> Too many products. Reaction shifts <strong>left</strong> (toward reactants) to reach equilibrium.</li>
+                <li><strong>Q &lt; K:</strong> Too many reactants. Reaction shifts <strong>right</strong> (toward products) to reach equilibrium.</li>
+            </ul>
+        </div>
+
+        <div class="card" id="s3-5">
+            <h2>3.5 Solving Equilibrium Problems</h2>
+            <h3>The 5% Rule (Approximation)</h3>
+            <p>When setting up an ICE table, if subtracting/adding 'x' to a large initial concentration, 'x' can be dropped from addition/subtraction if it results in a change of less than 5%. This simplifies solving complex quadratic/cubic equations.</p>
+        </div>
+
+        <div class="card" id="s3-6">
+            <h2>3.6 Le Chatelier's Principle</h2>
+            <p>When a system at equilibrium experiences a stress (change in concentration, temperature, or pressure), the system shifts to counteract the stress and restore equilibrium.</p>
+
+            <h3 id="s3-6a">Concentration & Pressure</h3>
+            <ul>
+                <li><strong>Concentration:</strong> Adding a component shifts equilibrium away from it; removing a component shifts equilibrium toward it.</li>
+                <li><strong>Pressure (Volume change only):</strong> Increasing pressure (decreasing volume) shifts equilibrium toward the side with <strong>fewer moles of gas</strong>. Decreasing pressure shifts toward the side with more moles of gas. Solids/liquids are ignored here.</li>
+            </ul>
+
+            <h3 id="s3-6b">Temperature & Catalysts</h3>
+            <ul>
+                <li><strong>Temperature:</strong> Treat heat as a reactant (endothermic, ΔH &gt; 0) or product (exothermic, ΔH &lt; 0). Increasing T adds heat, shifting equilibrium away from the heat side. Decreasing T removes heat, shifting toward the heat side.</li>
+                <li><strong>Catalyst:</strong> Increases the rate of both forward and reverse reactions equally. It <strong>does not shift</strong> equilibrium; it only helps reach equilibrium faster.</li>
+            </ul>
+        </div>
+
+        <div class="card" id="s3-7">
+            <h2>3.7 Solution Equilibria (Solubility)</h2>
+            <p>While highly soluble salts dissociate completely, partially soluble salts establish an equilibrium between the undissolved solid and its ions.</p>
+            <h3>K<sub>sp</sub> (Solubility Product)</h3>
+            <p>The equilibrium constant for the dissolution of a solid into its aqueous ions. It measures how much of the salt can dissolve.</p>
+            <h3>Q<sub>sp</sub> (Ion Product)</h3>
+            <p>Calculated like K<sub>sp</sub> but with initial ion concentrations. If Q<sub>sp</sub> &gt; K<sub>sp</sub>, a precipitate will form.</p>
+
+            <h3 id="s3-7a">Common Ion Effect</h3>
+            <p>If a solution already contains one of the ions in the salt's equilibrium, the solubility of that salt <strong>decreases</strong>. The existing ion pushes the equilibrium toward the solid side, causing more precipitation.</p>
+        </div>
+    </section>
+
+    <!-- FORMULAS VIEW -->
+    <section id="formulas" class="content-section">
+        <h1>Formulas & Equations</h1>
+
+        <div class="card">
+            <h2>Equilibrium Constants</h2>
+            
+            <div class="formula-box">
+                <div class="formula-main">K<sub>c</sub> = ([C]<sup>c</sup>[D]<sup>d</sup>) / ([A]<sup>a</sup>[B]<sup>b</sup>)</div>
+                <div class="formula-detail">
+                    <strong>Meaning:</strong> Ratio of product to reactant concentrations at equilibrium.<br>
+                    <strong>Variables:</strong> [X] = molarity (mol/L) of species X; lowercase letters = stoichiometric coefficients.<br>
+                    <strong>When to use:</strong> When dealing with aqueous solutions or when concentrations are given.
+                </div>
+            </div>
+
+            <div class="formula-box">
+                <div class="formula-main">K<sub>p</sub> = (P<sub>C</sub>)<sup>c</sup>(P<sub>D</sub>)<sup>d</sup> / (P<sub>A</sub>)<sup>a</sup>(P<sub>B</sub>)<sup>b</sup></div>
+                <div class="formula-detail">
+                    <strong>Meaning:</strong> Ratio of product to reactant partial pressures at equilibrium.<br>
+                    <strong>Variables:</strong> P<sub>X</sub> = partial pressure (atm) of gas X.<br>
+                    <strong>When to use:</strong> When dealing specifically with gaseous mixtures and pressures are given.
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2>Conversion & Gas Laws</h2>
+            
+            <div class="formula-box">
+                <div class="formula-main">K<sub>p</sub> = K<sub>c</sub>(RT)<sup>Δn</sup></div>
+                <div class="formula-detail">
+                    <strong>Meaning:</strong> Relates the pressure constant to the concentration constant.<br>
+                    <strong>Variables:</strong> R = 0.0821 L·atm/(mol·K); T = Temperature in Kelvin; Δn = (moles gaseous products) - (moles gaseous reactants).<br>
+                    <strong>When to use:</strong> When converting between K<sub>c</sub> and K<sub>p</sub>.
+                </div>
+            </div>
+
+            <div class="formula-box">
+                <div class="formula-main">P = MRT</div>
+                <div class="formula-detail">
+                    <strong>Meaning:</strong> Derivation from Ideal Gas Law connecting pressure to molarity.<br>
+                    <strong>Variables:</strong> P = Pressure (atm); M = Molarity (mol/L); R = 0.0821 L·atm/(mol·K); T = Kelvin.<br>
+                    <strong>When to use:</strong> Used to derive the K<sub>p</sub>/K<sub>c</sub> relationship.
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2>Reaction Quotient</h2>
+            
+            <div class="formula-box">
+                <div class="formula-main">Q<sub>c</sub> = ([C]<sup>c</sup>[D]<sup>d</sup>) / ([A]<sup>a</sup>[B]<sup>b</sup>)</div>
+                <div class="formula-detail">
+                    <strong>Meaning:</strong> Ratio of product to reactant concentrations at any given point in time (not necessarily equilibrium).<br>
+                    <strong>Variables:</strong> [X] = current molarity of species X.<br>
+                    <strong>When to use:</strong> To predict the direction a reaction will shift to reach equilibrium (Q&lt;K shifts right, Q&gt;K shifts left).
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2>Solubility</h2>
+            
+            <div class="formula-box">
+                <div class="formula-main">K<sub>sp</sub> = [A<sup>+</sup>]<sup>a</sup>[B<sup>-</sup>]<sup>b</sup></div>
+                <div class="formula-detail">
+                    <strong>Meaning:</strong> Equilibrium constant for the dissolution of a slightly soluble salt.<br>
+                    <strong>Variables:</strong> [A<sup>+</sup>] and [B<sup>-</sup>] are the equilibrium molarities of the dissolved ions.<br>
+                    <strong>When to use:</strong> To calculate molar solubility or predict precipitation using Q<sub>sp</sub>.
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- SUMMARY VIEW -->
+    <section id="summary" class="content-section">
+        <h1>Ultra-Condensed Summary</h1>
+
+        <div class="card">
+            <h2>Core Concepts</h2>
+            <div class="summary-point"><strong>Equilibrium:</strong> Dynamic state where forward = reverse rate; concentrations are constant (not necessarily equal).</div>
+            <div class="summary-point"><strong>K Values:</strong> K &gt;&gt; 1 (favors products); K &lt;&lt; 1 (favors reactants); K ≈ 1 (mixture).</div>
+            <div class="summary-point"><strong>Heterogeneous K:</strong> Omit pure solids and liquids from K expressions.</div>
+            <div class="summary-point"><strong>Manipulating K:</strong> Reverse rxn = 1/K; Multiply rxn by n = K<sup>n</sup>.</div>
+        </div>
+
+        <div class="card">
+            <h2>Conversions & Math</h2>
+            <div class="summary-point"><strong>K<sub>p</sub> = K<sub>c</sub>(RT)<sup>Δn</sup></strong> — Δn = (gas moles products) - (gas moles reactants). R=0.0821, T in Kelvin.</div>
+            <div class="summary-point"><strong>Reaction Quotient (Q):</strong> Looks like K but uses initial values. Q&gt;K (shift left), Q&lt;K (shift right), Q=K (equilibrium).</div>
+            <div class="summary-point"><strong>5% Rule:</strong> If 'x' is &lt;5% of initial conc, ignore 'x' in addition/subtraction to simplify math.</div>
+        </div>
+
+        <div class="card">
+            <h2>Le Chatelier's Principle</h2>
+            <div class="summary-point"><strong>Concentration:</strong> Add X → shifts away from X. Remove X → shifts toward X.</div>
+            <div class="summary-point"><strong>Pressure:</strong> Increase P → shifts to side with fewer gas moles. Decrease P → shifts to side with more gas moles. (Only applies to volume changes).</div>
+            <div class="summary-point"><strong>Temperature:</strong> Treat heat as reactant (endo) or product (exo). Increase T → shifts away from heat. Decrease T → shifts toward heat.</div>
+            <div class="summary-point"><strong>Catalyst:</strong> Reaches equilibrium faster; NO shift in equilibrium.</div>
+        </div>
+
+        <div class="card">
+            <h2>Solubility Equilibria</h2>
+            <div class="summary-point"><strong>K<sub>sp</sub>:</strong> Equilibrium constant for dissolving a solid. Does not include the solid itself.</div>
+            <div class="summary-point"><strong>Precipitation:</strong> Occurs if Q<sub>sp</sub> &gt; K<sub>sp</sub>.</div>
+            <div class="summary-point"><strong>Common Ion Effect:</strong> Adding an ion already present decreases the solubility of the salt (shifts equilibrium toward solid).</div>
+        </div>
+    </section>
+
+</main>
+
+<script>
+    function toggleSidebar() {
+        const sidebar = document.getElementById('sidebar');
+        const mainContent = document.getElementById('main-content');
+        sidebar.classList.toggle('collapsed');
+        mainContent.classList.toggle('expanded');
+    }
+
+    function showView(viewId) {
+        // Hide all sections
+        document.querySelectorAll('.content-section').forEach(section => {
+            section.classList.remove('active');
+        });
+        // Show selected section
+        document.getElementById(viewId).classList.add('active');
+
+        // Update view links active state
+        document.querySelectorAll('.view-link').forEach(link => {
+            link.classList.remove('active');
+            if(link.getAttribute('href') === '#' + viewId) {
+                link.classList.add('active');
+            }
+        });
+
+        // Scroll to top
+        document.getElementById('main-content').scrollTop = 0;
+    }
+
+    function navClick(element) {
+        // Remove active class from all nav items
+        document.querySelectorAll('.nav-item a').forEach(a => a.classList.remove('active'));
+        // Add to clicked
+        element.classList.add('active');
+        
+        // Ensure notes view is active if clicking hierarchy
+        const href = element.getAttribute('href');
+        if(href && document.getElementById('notes').contains(document.getElementById(href.substring(1)))) {
+            showView('notes');
+            // Smooth scroll to element
+            setTimeout(() => {
+                document.getElementById(href.substring(1)).scrollIntoView({behavior: 'smooth', block: 'start'});
+            }, 100);
+        }
+    }
+
+    // Intersection Observer for active nav highlighting on scroll
+    const cards = document.querySelectorAll('.card');
+    const navLinks = document.querySelectorAll('.nav-item a');
+
+    const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                const id = entry.target.getAttribute('id');
+                navLinks.forEach(link => {
+                    link.classList.remove('active');
+                    if (link.getAttribute('href') === '#' + id) {
+                        link.classList.add('active');
+                    }
+                });
+            }
+        });
+    }, { threshold: 0.5 });
+
+    cards.forEach(card => {
+        if(card.getAttribute('id')) {
+            observer.observe(card);
+        }
+    });
+</script>
+
+</body>
+</html>

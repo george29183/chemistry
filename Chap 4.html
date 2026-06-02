@@ -1,0 +1,869 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Exam Study Interface — Acids and Bases</title>
+<style>
+  :root {
+    --bg: #0f110f;
+    --bg-sidebar: #161916;
+    --bg-card: #1c1f1c;
+    --fg: #e8ece8;
+    --fg-muted: #8a918a;
+    --accent: #f97316;
+    --accent-dim: rgba(249,115,22,0.12);
+    --accent-border: rgba(249,115,22,0.25);
+    --border: #2a2e2a;
+    --card-hover: #222622;
+    --sidebar-w: 280px;
+    --radius: 8px;
+    --transition: 0.25s cubic-bezier(0.4,0,0.2,1);
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; font-size: 15px; }
+  body {
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    background: var(--bg);
+    color: var(--fg);
+    line-height: 1.7;
+    display: flex;
+    min-height: 100vh;
+  }
+
+  aside {
+    position: fixed; top: 0; left: 0; bottom: 0;
+    width: var(--sidebar-w);
+    background: var(--bg-sidebar);
+    border-right: 1px solid var(--border);
+    display: flex; flex-direction: column;
+    z-index: 100;
+    transition: transform var(--transition);
+    overflow: hidden;
+  }
+  aside.collapsed { transform: translateX(calc(-1 * var(--sidebar-w))); }
+  .sidebar-header {
+    padding: 20px 18px 14px;
+    border-bottom: 1px solid var(--border);
+    flex-shrink: 0;
+  }
+  .sidebar-header h1 {
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--accent);
+    letter-spacing: 0.02em;
+    margin-bottom: 4px;
+  }
+  .sidebar-header p {
+    font-size: 0.72rem;
+    color: var(--fg-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+  }
+
+  .view-tabs {
+    display: flex; gap: 4px;
+    padding: 12px 14px 8px;
+    flex-shrink: 0;
+  }
+  .view-tab {
+    flex: 1;
+    padding: 8px 6px;
+    font-size: 0.72rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background: transparent;
+    color: var(--fg-muted);
+    cursor: pointer;
+    transition: all var(--transition);
+    text-align: center;
+  }
+  .view-tab:hover { border-color: var(--accent-border); color: var(--fg); }
+  .view-tab.active {
+    background: var(--accent-dim);
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  .sidebar-nav {
+    flex: 1; overflow-y: auto; padding: 8px 0;
+    scrollbar-width: thin;
+    scrollbar-color: var(--border) transparent;
+  }
+  .nav-chapter {
+    padding: 6px 18px;
+    font-size: 0.68rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--fg-muted);
+    margin-top: 6px;
+  }
+  .nav-section { list-style: none; }
+  .nav-item {
+    display: block;
+    padding: 7px 18px 7px 24px;
+    font-size: 0.82rem;
+    color: var(--fg-muted);
+    text-decoration: none;
+    border-left: 2px solid transparent;
+    transition: all var(--transition);
+    cursor: pointer;
+  }
+  .nav-item:hover { color: var(--fg); background: rgba(255,255,255,0.03); }
+  .nav-item.active {
+    color: var(--accent);
+    border-left-color: var(--accent);
+    background: var(--accent-dim);
+  }
+  .nav-sub .nav-item {
+    padding-left: 38px;
+    font-size: 0.78rem;
+  }
+  .nav-sub .nav-item::before {
+    content: '└';
+    margin-right: 6px;
+    opacity: 0.3;
+  }
+
+  .sidebar-toggle {
+    position: fixed;
+    top: 14px; left: 14px;
+    z-index: 200;
+    width: 38px; height: 38px;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    color: var(--fg);
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    transition: all var(--transition);
+    font-size: 1.1rem;
+  }
+  .sidebar-toggle:hover { border-color: var(--accent); color: var(--accent); }
+  aside:not(.collapsed) ~ .sidebar-toggle { left: calc(var(--sidebar-w) + 14px); }
+
+  main {
+    margin-left: var(--sidebar-w);
+    flex: 1;
+    padding: 36px 44px 80px;
+    max-width: 920px;
+    transition: margin-left var(--transition);
+  }
+  aside.collapsed ~ main { margin-left: 0; }
+
+  .page-title {
+    font-size: 2rem;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    margin-bottom: 4px;
+  }
+  .page-title span { color: var(--accent); }
+  .page-subtitle {
+    font-size: 0.85rem;
+    color: var(--fg-muted);
+    margin-bottom: 36px;
+  }
+
+  .view-panel { display: none; }
+  .view-panel.active { display: block; }
+
+  .section-block {
+    margin-bottom: 48px;
+    scroll-margin-top: 24px;
+  }
+  .section-block h2 {
+    font-size: 1.3rem;
+    font-weight: 700;
+    margin-bottom: 16px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--border);
+    color: var(--fg);
+  }
+  .section-block h2 .num { color: var(--accent); margin-right: 8px; }
+  .section-block h3 {
+    font-size: 1rem;
+    font-weight: 600;
+    margin: 20px 0 10px;
+    color: var(--accent);
+  }
+
+  .card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px 22px;
+    margin-bottom: 14px;
+    transition: border-color var(--transition);
+  }
+  .card:hover { border-color: var(--accent-border); }
+  .card p { margin-bottom: 10px; color: var(--fg); }
+  .card p:last-child { margin-bottom: 0; }
+  .card ul { padding-left: 20px; margin: 8px 0; }
+  .card li { margin-bottom: 5px; color: var(--fg); }
+  .card li::marker { color: var(--accent); }
+
+  .key { color: var(--accent); font-weight: 600; }
+  .note {
+    display: inline-block;
+    background: var(--accent-dim);
+    border-left: 3px solid var(--accent);
+    padding: 10px 14px;
+    margin: 10px 0;
+    border-radius: 0 6px 6px 0;
+    font-size: 0.88rem;
+  }
+
+  .formula-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 22px 24px;
+    margin-bottom: 16px;
+    transition: border-color var(--transition);
+  }
+  .formula-card:hover { border-color: var(--accent-border); }
+  .formula-card .formula-name {
+    font-size: 0.9rem;
+    font-weight: 700;
+    margin-bottom: 10px;
+    color: var(--fg);
+  }
+  .formula-box {
+    background: rgba(249,115,22,0.06);
+    border: 1px solid var(--accent-border);
+    border-radius: 6px;
+    padding: 14px 18px;
+    margin-bottom: 12px;
+    font-family: 'Courier New', Courier, monospace;
+    font-size: 1.05rem;
+    color: var(--accent);
+    letter-spacing: 0.02em;
+    text-align: center;
+    font-weight: 700;
+  }
+  .formula-vars {
+    font-size: 0.82rem;
+    margin-bottom: 10px;
+    padding-left: 4px;
+  }
+  .formula-vars dt {
+    color: var(--accent);
+    font-family: 'Courier New', monospace;
+    font-weight: 600;
+    float: left;
+    clear: left;
+    margin-right: 8px;
+  }
+  .formula-vars dd {
+    color: var(--fg-muted);
+    margin-bottom: 4px;
+  }
+  .formula-when {
+    font-size: 0.82rem;
+    color: var(--fg-muted);
+    border-top: 1px solid var(--border);
+    padding-top: 10px;
+  }
+  .formula-when strong { color: var(--fg); }
+
+  .summary-block {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px 22px;
+    margin-bottom: 12px;
+  }
+  .summary-block h3 {
+    font-size: 0.92rem;
+    font-weight: 700;
+    color: var(--accent);
+    margin-bottom: 8px;
+  }
+  .summary-block ul { padding-left: 16px; }
+  .summary-block li {
+    font-size: 0.84rem;
+    margin-bottom: 4px;
+    color: var(--fg);
+    line-height: 1.5;
+  }
+  .summary-block li::marker { color: var(--accent); }
+  .summary-highlight {
+    background: var(--accent-dim);
+    border-radius: 4px;
+    padding: 2px 6px;
+    font-weight: 600;
+  }
+  .summary-divider {
+    height: 1px;
+    background: linear-gradient(90deg, var(--accent-border), transparent);
+    margin: 32px 0;
+  }
+
+  @media (max-width: 768px) {
+    :root { --sidebar-w: 260px; }
+    aside { transform: translateX(calc(-1 * var(--sidebar-w))); }
+    aside.open { transform: translateX(0); }
+    aside:not(.collapsed) ~ .sidebar-toggle { left: calc(var(--sidebar-w) + 10px); }
+    aside.collapsed ~ .sidebar-toggle { left: 10px; }
+    main { margin-left: 0 !important; padding: 28px 18px 60px; }
+    .sidebar-toggle { left: 10px; }
+  }
+
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+  ::-webkit-scrollbar-thumb:hover { background: var(--fg-muted); }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(12px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .section-block { animation: fadeUp 0.4s ease both; }
+  .section-block:nth-child(2) { animation-delay: 0.05s; }
+  .section-block:nth-child(3) { animation-delay: 0.1s; }
+  .section-block:nth-child(4) { animation-delay: 0.15s; }
+  .section-block:nth-child(5) { animation-delay: 0.2s; }
+  .section-block:nth-child(6) { animation-delay: 0.25s; }
+</style>
+</head>
+<body>
+
+<aside id="sidebar">
+  <div class="sidebar-header">
+    <h1>Acids and Bases</h1>
+    <p>Exam Study Interface</p>
+  </div>
+  <div class="view-tabs">
+    <button class="view-tab active" data-view="notes">Notes</button>
+    <button class="view-tab" data-view="formulas">Formulas</button>
+    <button class="view-tab" data-view="summary">Summary</button>
+  </div>
+  <nav class="sidebar-nav" id="sidebarNav">
+    <div class="nav-chapter">Chapter — Acids &amp; Bases</div>
+    <ul class="nav-section">
+      <li>
+        <a class="nav-item active" data-target="sec-definitions">Definitions</a>
+        <ul class="nav-sub">
+          <li><a class="nav-item" data-target="sec-arrhenius">Arrhenius</a></li>
+          <li><a class="nav-item" data-target="sec-bronsted">Brønsted-Lowry</a></li>
+          <li><a class="nav-item" data-target="sec-lewis">Lewis</a></li>
+        </ul>
+      </li>
+      <li>
+        <a class="nav-item" data-target="sec-strong">Strong Acids &amp; Bases</a>
+        <ul class="nav-sub">
+          <li><a class="nav-item" data-target="sec-ion-product">Ion Product of Water</a></li>
+          <li><a class="nav-item" data-target="sec-ph-scale">The pH Scale</a></li>
+        </ul>
+      </li>
+      <li>
+        <a class="nav-item" data-target="sec-weak">Weak Acids &amp; Bases</a>
+        <ul class="nav-sub">
+          <li><a class="nav-item" data-target="sec-ka-kb">Ka &amp; Kb</a></li>
+          <li><a class="nav-item" data-target="sec-percent-ion">Percent Ionization</a></li>
+        </ul>
+      </li>
+      <li>
+        <a class="nav-item" data-target="sec-hydrolysis">Hydrolysis</a>
+        <ul class="nav-sub">
+          <li><a class="nav-item" data-target="sec-salt-ph">pH of Salt Solutions</a></li>
+        </ul>
+      </li>
+      <li>
+        <a class="nav-item" data-target="sec-buffer">Buffer Solutions</a>
+        <ul class="nav-sub">
+          <li><a class="nav-item" data-target="sec-buffer-mech">Mechanism</a></li>
+          <li><a class="nav-item" data-target="sec-henderson">Henderson-Hasselbalch</a></li>
+          <li><a class="nav-item" data-target="sec-buffer-cap">Capacity &amp; Range</a></li>
+        </ul>
+      </li>
+      <li>
+        <a class="nav-item" data-target="sec-titration">Acid-Base Titration</a>
+        <ul class="nav-sub">
+          <li><a class="nav-item" data-target="sec-equiv">Equivalence Point</a></li>
+          <li><a class="nav-item" data-target="sec-curves">Titration Curves</a></li>
+        </ul>
+      </li>
+    </ul>
+  </nav>
+</aside>
+
+<button class="sidebar-toggle" id="sidebarToggle" aria-label="Toggle sidebar">☰</button>
+
+<main id="mainContent">
+  <div class="page-title">Acids &amp; <span>Bases</span></div>
+  <div class="page-subtitle" id="viewLabel">Detailed study notes for exam preparation</div>
+
+  <!-- ══════════ NOTES VIEW ══════════ -->
+  <div class="view-panel active" id="view-notes">
+
+    <section class="section-block" id="sec-definitions">
+      <h2><span class="num">01</span>Definitions of Acids &amp; Bases</h2>
+
+      <h3 id="sec-arrhenius">Arrhenius Theory</h3>
+      <div class="card">
+        <p>The earliest definition, restricted to aqueous solutions. Acids contain hydrogen and produce <span class="key">H<sup>+</sup></span> (or H<sub>3</sub>O<sup>+</sup>) in water. Bases contain hydroxyl groups and produce <span class="key">OH<sup>−</sup></span> in water.</p>
+        <ul>
+          <li><strong>Acid example:</strong> HCl → H<sup>+</sup> + Cl<sup>−</sup></li>
+          <li><strong>Base example:</strong> NaOH → Na<sup>+</sup> + OH<sup>−</sup></li>
+        </ul>
+        <div class="note">Limitation: Cannot explain why NH<sub>3</sub> (no OH<sup>−</sup>) forms basic solutions, or why CO<sub>2</sub> (no H<sup>+</sup>) forms acidic solutions. Limited to water only.</div>
+      </div>
+
+      <h3 id="sec-bronsted">Brønsted-Lowry Theory</h3>
+      <div class="card">
+        <p>A broader view not restricted to water. Focuses on proton transfer. An acid is a <span class="key">proton (H<sup>+</sup>) donor</span>; a base is a <span class="key">proton (H<sup>+</sup>) acceptor</span>.</p>
+        <ul>
+          <li><strong>Conjugate pair:</strong> Two substances related by the transfer of a proton (e.g., NH<sub>4</sub><sup>+</sup>/NH<sub>3</sub> or H<sub>2</sub>O/OH<sup>−</sup>).</li>
+          <li><strong>Amphoteric:</strong> Substances (like water) that can act as either an acid or a base depending on the reaction.</li>
+        </ul>
+        <div class="note">Limitation: Cannot explain substances that act as bases but have no H to donate (e.g., NaOH does not accept a proton).</div>
+      </div>
+
+      <h3 id="sec-lewis">Lewis Theory</h3>
+      <div class="card">
+        <p>The widest definition, focusing on electron pairs rather than protons. A Lewis acid is an <span class="key">electron pair acceptor</span> (electrophile). A Lewis base is an <span class="key">electron pair donor</span> (nucleophile).</p>
+        <ul>
+          <li>Includes reactions without H<sup>+</sup> (e.g., BF<sub>3</sub> + NH<sub>3</sub>).</li>
+          <li>Positively charged ions (Al<sup>3+</sup>) and incomplete octets (BF<sub>3</sub>) are Lewis acids.</li>
+          <li>Anions (OH<sup>−</sup>) and atoms with lone pairs (H<sub>2</sub>O) are Lewis bases.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="section-block" id="sec-strong">
+      <h2><span class="num">02</span>Strong Acids &amp; Bases</h2>
+
+      <h3 id="sec-ion-product">Ion Product of Water (K<sub>w</sub>)</h3>
+      <div class="card">
+        <p>Water undergoes auto-ionization: H<sub>2</sub>O ⇌ H<sup>+</sup> + OH<sup>−</sup>. The equilibrium constant is K<sub>w</sub>.</p>
+        <ul>
+          <li>At 25°C: <span class="key">K<sub>w</sub> = [H<sup>+</sup>][OH<sup>−</sup>] = 1.0 × 10<sup>−14</sup></span></li>
+          <li>In pure water: [H<sup>+</sup>] = [OH<sup>−</sup>] = 1.0 × 10<sup>−7</sup> M (neutral).</li>
+          <li>If [H<sup>+</sup>] increases, [OH<sup>−</sup>] must decrease to keep K<sub>w</sub> constant, and vice versa.</li>
+        </ul>
+      </div>
+
+      <h3 id="sec-ph-scale">The pH Scale &amp; Strength</h3>
+      <div class="card">
+        <p>Strong acids and bases dissociate <span class="key">100%</span> in water. The pH measures H<sup>+</sup> concentration, but pH alone doesn't measure acid strength accurately (e.g., 2.0 M HCl has negative pH).</p>
+        <ul>
+          <li><strong>Memorize Strong Acids:</strong> HCl, HBr, HI, HNO<sub>3</sub>, H<sub>2</sub>SO<sub>4</sub>, HClO<sub>4</sub>, HClO<sub>3</sub>.</li>
+          <li><strong>Memorize Strong Bases:</strong> Group 1 hydroxides (NaOH, KOH, etc.) and Group 2 hydroxides (Ca(OH)<sub>2</sub>, Sr(OH)<sub>2</sub>, Ba(OH)<sub>2</sub>). Note: LiOH is not strong.</li>
+        </ul>
+        <div class="note">For strong monoprotic acids, [H<sup>+</sup>] = [Acid]. For strong diprotic (like H<sub>2</sub>SO<sub>4</sub>), [H<sup>+</sup>] = 2 × [Acid].</div>
+      </div>
+    </section>
+
+    <section class="section-block" id="sec-weak">
+      <h2><span class="num">03</span>Weak Acids &amp; Bases</h2>
+
+      <h3 id="sec-ka-kb">Ionization Constants (K<sub>a</sub> &amp; K<sub>b</sub>)</h3>
+      <div class="card">
+        <p>Weak acids and bases do not dissociate completely. They establish a reversible reaction and an equilibrium constant.</p>
+        <ul>
+          <li>For weak acid HA: K<sub>a</sub> = [H<sup>+</sup>][A<sup>−</sup>] / [HA]</li>
+          <li>For weak base B: K<sub>b</sub> = [BH<sup>+</sup>][OH<sup>−</sup>] / [B]</li>
+          <li>Higher K<sub>a</sub>/K<sub>b</sub> = stronger acid/base.</li>
+          <li><span class="key">Inverse relationship:</span> The stronger the acid, the weaker its conjugate base. K<sub>a</sub> × K<sub>b</sub> = K<sub>w</sub> (1.0 × 10<sup>−14</sup>).</li>
+        </ul>
+      </div>
+
+      <h3 id="sec-percent-ion">Percent Ionization &amp; Degree of Dissociation</h3>
+      <div class="card">
+        <p>Describes what fraction of the original acid/base actually ionized.</p>
+        <ul>
+          <li><span class="key">Percent Ionization</span> = ([H<sup>+</sup>] / [HA]<sub>0</sub>) × 100%</li>
+          <li><span class="key">Degree of dissociation (α)</span> = [H<sup>+</sup>] / [HA]<sub>0</sub> (for acids) or [OH<sup>−</sup>] / [BOH]<sub>0</sub> (for bases).</li>
+          <li>K<sub>a</sub>/K<sub>b</sub> remains constant at a given temperature, but α changes with concentration (dilution increases α).</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="section-block" id="sec-hydrolysis">
+      <h2><span class="num">04</span>Hydrolysis</h2>
+
+      <h3 id="sec-salt-ph">pH of Salt Solutions</h3>
+      <div class="card">
+        <p>When salts dissolve, their ions can react with water (hydrolysis), altering the pH.</p>
+        <ul>
+          <li><strong>Cation of strong base + Anion of strong acid</strong> (e.g., NaCl): No hydrolysis. pH = 7.</li>
+          <li><strong>Anion of weak acid</strong> (e.g., CH<sub>3</sub>COO<sup>−</sup>): Acts as a base. pH &gt; 7. (CH<sub>3</sub>COO<sup>−</sup> + H<sub>2</sub>O ⇌ CH<sub>3</sub>COOH + OH<sup>−</sup>)</li>
+          <li><strong>Cation of weak base</strong> (e.g., NH<sub>4</sub><sup>+</sup>): Acts as an acid. pH &lt; 7. (NH<sub>4</sub><sup>+</sup> + H<sub>2</sub>O ⇌ NH<sub>3</sub> + H<sub>3</sub>O<sup>+</sup>)</li>
+        </ul>
+        <div class="note">If a salt contains both a weak cation and weak anion (e.g., NH<sub>4</sub>CN), compare K<sub>a</sub> of the cation with K<sub>b</sub> of the anion. The larger constant determines the pH.</div>
+      </div>
+    </section>
+
+    <section class="section-block" id="sec-buffer">
+      <h2><span class="num">05</span>Buffer Solutions</h2>
+
+      <h3 id="sec-buffer-mech">Mechanism</h3>
+      <div class="card">
+        <p>A buffer resists changes in pH when small amounts of acid or base are added. It consists of a <span class="key">weak acid + its conjugate base</span> (e.g., CH<sub>3</sub>COOH / CH<sub>3</sub>COO<sup>−</sup>) or a <span class="key">weak base + its conjugate acid</span> (e.g., NH<sub>3</sub> / NH<sub>4</sub><sup>+</sup>).</p>
+        <ul>
+          <li><strong>Added strong acid (H<sup>+</sup>):</strong> Conjugate base neutralizes it. (A<sup>−</sup> + H<sup>+</sup> → HA)</li>
+          <li><strong>Added strong base (OH<sup>−</sup>):</strong> Weak acid neutralizes it. (HA + OH<sup>−</sup> → A<sup>−</sup> + H<sub>2</sub>O)</li>
+        </ul>
+      </div>
+
+      <h3 id="sec-henderson">Henderson-Hasselbalch Equation</h3>
+      <div class="card">
+        <p>Calculates the pH of a buffer system directly from the pK<sub>a</sub> and the ratio of concentrations.</p>
+        <ul>
+          <li>For acidic buffer: <span class="key">pH = pK<sub>a</sub> + log([A<sup>−</sup>] / [HA])</span></li>
+          <li>For basic buffer: <span class="key">pOH = pK<sub>b</sub> + log([BH<sup>+</sup>] / [B])</span></li>
+        </ul>
+      </div>
+
+      <h3 id="sec-buffer-cap">Capacity &amp; Range</h3>
+      <div class="card">
+        <p><span class="key">Buffer Capacity:</span> The amount of acid/base a buffer can neutralize before pH changes significantly. Increases with higher total concentration of buffer components.</p>
+        <ul>
+          <li>Capacity is highest when [HA] = [A<sup>−</sup>] (i.e., pH = pK<sub>a</sub>).</li>
+          <li><span class="key">Buffer Range:</span> The pH range over which it is effective (typically pK<sub>a</sub> ± 1). Outside this range, one component is &lt; 1/10th of the other.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="section-block" id="sec-titration">
+      <h2><span class="num">06</span>Acid-Base Titration</h2>
+
+      <h3 id="sec-equiv">Equivalence Point</h3>
+      <div class="card">
+        <p>The point where moles of H<sup>+</sup> exactly equal moles of OH<sup>−</sup> according to the stoichiometry.</p>
+        <ul>
+          <li>Stoichiometry formula: <span class="key">(M<sub>a</sub> × V<sub>a</sub>) / a = (M<sub>b</sub> × V<sub>b</sub>) / b</span></li>
+          <li><strong>Endpoint:</strong> The volume where the indicator changes color. Ideally matches equivalence point.</li>
+          <li>Indicator choice depends on equivalence point pH (e.g., Phenolphthalein for weak/strong titrations).</li>
+        </ul>
+      </div>
+
+      <h3 id="sec-curves">Titration Curves &amp; pH Calculations</h3>
+      <div class="card">
+        <p>Graphs of pH vs. volume of titrant added. Curve shape depends on strength of acid/base.</p>
+        <ul>
+          <li><strong>Strong + Strong:</strong> Equivalence point pH = 7. Rapid jump around volume.</li>
+          <li><strong>Weak Acid + Strong Base:</strong> Equivalence point pH &gt; 7 (hydrolysis of conjugate base). Contains a "buffer region" before equivalence point.</li>
+          <li><strong>Strong Acid + Weak Base:</strong> Equivalence point pH &lt; 7 (hydrolysis of conjugate acid).</li>
+        </ul>
+        <div class="note">In weak/strong titrations, before equivalence, use Henderson-Hasselbalch. At equivalence, treat it as a hydrolysis problem. After equivalence, excess strong reagent dictates pH.</div>
+      </div>
+    </section>
+
+  </div>
+
+  <!-- ══════════ FORMULAS VIEW ══════════ -->
+  <div class="view-panel" id="view-formulas">
+
+    <section class="section-block" id="form-water">
+      <h2><span class="num">F1</span>Water &amp; pH Basics</h2>
+
+      <div class="formula-card">
+        <div class="formula-name">Ion Product of Water</div>
+        <div class="formula-box">K<sub>w</sub> = [H<sup>+</sup>][OH<sup>−</sup>] = 1.0 × 10<sup>−14</sup></div>
+        <dl class="formula-vars">
+          <dt>K<sub>w</sub></dt><dd>Ion product constant for water at 25°C</dd>
+          <dt>[H<sup>+</sup>]</dt><dd>Molar concentration of hydrogen ions</dd>
+          <dt>[OH<sup>−</sup>]</dt><dd>Molar concentration of hydroxide ions</dd>
+        </dl>
+        <div class="formula-when"><strong>When to use:</strong> Always applicable in aqueous solutions. If you know [H<sup>+</sup>], find [OH<sup>−</sup>] and vice versa.</div>
+      </div>
+
+      <div class="formula-card">
+        <div class="formula-name">pH and pOH</div>
+        <div class="formula-box">pH = −log[H<sup>+</sup>] &nbsp;&nbsp;|&nbsp;&nbsp; pOH = −log[OH<sup>−</sup>] &nbsp;&nbsp;|&nbsp;&nbsp; pH + pOH = 14</div>
+        <dl class="formula-vars">
+          <dt>pH</dt><dd>Measure of hydrogen ion concentration</dd>
+          <dt>pOH</dt><dd>Measure of hydroxide ion concentration</dd>
+        </dl>
+        <div class="formula-when"><strong>When to use:</strong> To convert between concentration and pH/pOH scales. Essential for all acid-base calculations.</div>
+      </div>
+    </section>
+
+    <section class="section-block" id="form-weak">
+      <h2><span class="num">F2</span>Weak Acids &amp; Bases</h2>
+
+      <div class="formula-card">
+        <div class="formula-name">Acid Ionization Constant (K<sub>a</sub>)</div>
+        <div class="formula-box">K<sub>a</sub> = ([H<sup>+</sup>][A<sup>−</sup>]) / [HA]</div>
+        <dl class="formula-vars">
+          <dt>[HA]</dt><dd>Equilibrium concentration of undissociated weak acid</dd>
+          <dt>[A<sup>−</sup>]</dt><dd>Equilibrium concentration of conjugate base</dd>
+          <dt>[H<sup>+</sup>]</dt><dd>Equilibrium concentration of hydrogen ions</dd>
+        </dl>
+        <div class="formula-when"><strong>When to use:</strong> Finding pH of a weak acid solution, or finding percent ionization. Setup ICE table to find [H<sup>+</sup>].</div>
+      </div>
+
+      <div class="formula-card">
+        <div class="formula-name">Base Ionization Constant (K<sub>b</sub>)</div>
+        <div class="formula-box">K<sub>b</sub> = ([BH<sup>+</sup>][OH<sup>−</sup>]) / [B]</div>
+        <dl class="formula-vars">
+          <dt>[B]</dt><dd>Equilibrium concentration of weak base</dd>
+          <dt>[BH<sup>+</sup>]</dt><dd>Equilibrium concentration of conjugate acid</dd>
+          <dt>[OH<sup>−</sup>]</dt><dd>Equilibrium concentration of hydroxide ions</dd>
+        </dl>
+        <div class="formula-when"><strong>When to use:</strong> Finding pH of a weak base solution. Use ICE table to find [OH<sup>−</sup>], then convert to pOH and pH.</div>
+      </div>
+
+      <div class="formula-card">
+        <div class="formula-name">Conjugate Relationship</div>
+        <div class="formula-box">K<sub>a</sub> × K<sub>b</sub> = K<sub>w</sub> = 1.0 × 10<sup>−14</sup> &nbsp;&nbsp;|&nbsp;&nbsp; pK<sub>a</sub> + pK<sub>b</sub> = 14</div>
+        <dl class="formula-vars">
+          <dt>K<sub>a</sub>, K<sub>b</sub></dt><dd>Ionization constants of conjugate acid-base pair</dd>
+        </dl>
+        <div class="formula-when"><strong>When to use:</strong> To find K<sub>b</sub> if given K<sub>a</sub> (or vice versa). Especially useful in hydrolysis problems where anion acts as a base (K<sub>b</sub> = K<sub>w</sub>/K<sub>a</sub>).</div>
+      </div>
+
+      <div class="formula-card">
+        <div class="formula-name">Percent Ionization / Degree of Dissociation (α)</div>
+        <div class="formula-box">% Ionization = ([H<sup>+</sup>] / [HA]<sub>0</sub>) × 100% &nbsp;&nbsp;|&nbsp;&nbsp; α = [H<sup>+</sup>] / [HA]<sub>0</sub></div>
+        <dl class="formula-vars">
+          <dt>[H<sup>+</sup>]</dt><dd>Concentration of ionized acid at equilibrium</dd>
+          <dt>[HA]<sub>0</sub></dt><dd>Initial concentration of the acid before ionization</dd>
+        </dl>
+        <div class="formula-when"><strong>When to use:</strong> To express how much of a weak acid/base has dissociated. Can also be rearranged to find K<sub>a</sub> if α and initial concentration are known.</div>
+      </div>
+    </section>
+
+    <section class="section-block" id="form-buffer">
+      <h2><span class="num">F3</span>Buffers &amp; Titration</h2>
+
+      <div class="formula-card">
+        <div class="formula-name">Henderson-Hasselbalch Equation</div>
+        <div class="formula-box">pH = pK<sub>a</sub> + log([A<sup>−</sup>] / [HA])</div>
+        <dl class="formula-vars">
+          <dt>pK<sub>a</sub></dt><dd>Negative log of acid ionization constant</dd>
+          <dt>[A<sup>−</sup>]</dt><dd>Concentration of conjugate base (or salt)</dd>
+          <dt>[HA]</dt><dd>Concentration of weak acid</dd>
+        </dl>
+        <div class="formula-when"><strong>When to use:</strong> Calculating pH of a buffer solution, or during titration before the equivalence point (buffer region). For basic buffers: pOH = pK<sub>b</sub> + log([BH<sup>+</sup>]/[B]).</div>
+      </div>
+
+      <div class="formula-card">
+        <div class="formula-name">Titration Stoichiometry</div>
+        <div class="formula-box">(M<sub>a</sub> × V<sub>a</sub>) / a = (M<sub>b</sub> × V<sub>b</sub>) / b</div>
+        <dl class="formula-vars">
+          <dt>M<sub>a</sub>, M<sub>b</sub></dt><dd>Molarities of acid and base</dd>
+          <dt>V<sub>a</sub>, V<sub>b</sub></dt><dd>Volumes of acid and base</dd>
+          <dt>a, b</dt><dd>Stoichiometric coefficients from balanced equation</dd>
+        </dl>
+        <div class="formula-when"><strong>When to use:</strong> Finding unknown concentration/volume at equivalence point. If 1:1 ratio, a=b so M<sub>a</sub>V<sub>a</sub> = M<sub>b</sub>V<sub>b</sub>. For H<sub>2</sub>SO<sub>4</sub> + 2NaOH, b=2.</div>
+      </div>
+    </section>
+  </div>
+
+  <!-- ══════════ SUMMARY VIEW ══════════ -->
+  <div class="view-panel" id="view-summary">
+
+    <section class="section-block">
+      <h2><span class="num">S1</span>Definitions — Quick Comparison</h2>
+
+      <div class="summary-block">
+        <h3>Arrhenius</h3>
+        <ul>
+          <li>Acid: Produces <span class="summary-highlight">H<sup>+</sup></span> in water</li>
+          <li>Base: Produces <span class="summary-highlight">OH<sup>−</sup></span> in water</li>
+          <li>Limit: Aqueous only; fails for NH<sub>3</sub>, CO<sub>2</sub></li>
+        </ul>
+      </div>
+
+      <div class="summary-block">
+        <h3>Brønsted-Lowry</h3>
+        <ul>
+          <li>Acid: <span class="summary-highlight">H<sup>+</sup> donor</span></li>
+          <li>Base: <span class="summary-highlight">H<sup>+</sup> acceptor</span></li>
+          <li>Key: Conjugate pairs, Amphoteric (H<sub>2</sub>O)</li>
+        </ul>
+      </div>
+
+      <div class="summary-block">
+        <h3>Lewis</h3>
+        <ul>
+          <li>Acid: <span class="summary-highlight">e<sup>−</sup> pair acceptor</span> (electrophile)</li>
+          <li>Base: <span class="summary-highlight">e<sup>−</sup> pair donor</span> (nucleophile)</li>
+          <li>Key: Broadest; includes reactions without H<sup>+</sup></li>
+        </ul>
+      </div>
+    </section>
+
+    <div class="summary-divider"></div>
+
+    <section class="section-block">
+      <h2><span class="num">S2</span>Strength &amp; Ionization</h2>
+
+      <div class="summary-block">
+        <h3>Strong vs Weak</h3>
+        <ul>
+          <li>Strong: 100% dissociation (no K<sub>a</sub>). [H<sup>+</sup>] = [Acid].</li>
+          <li>Weak: Partial dissociation. Requires ICE table &amp; K<sub>a</sub>/K<sub>b</sub>.</li>
+          <li>Stronger acid → Weaker conjugate base. <span class="summary-highlight">K<sub>a</sub> × K<sub>b</sub> = 10<sup>−14</sup></span></li>
+        </ul>
+      </div>
+
+      <div class="summary-block">
+        <h3>Essential Constants</h3>
+        <ul>
+          <li><span class="summary-highlight">K<sub>w</sub> = [H<sup>+</sup>][OH<sup>−</sup>] = 10<sup>−14</sup></span></li>
+          <li>pH + pOH = 14</li>
+          <li>pK<sub>a</sub> + pK<sub>b</sub> = 14</li>
+          <li>α = [H<sup>+</sup>] / [HA]<sub>0</sub></li>
+        </ul>
+      </div>
+    </section>
+
+    <div class="summary-divider"></div>
+
+    <section class="section-block">
+      <h2><span class="num">S3</span>Hydrolysis Rules</h2>
+
+      <div class="summary-block">
+        <h3>Salt pH Decision Tree</h3>
+        <ul>
+          <li>Strong acid + Strong base → <span class="summary-highlight">pH = 7</span> (NaCl)</li>
+          <li>Weak acid + Strong base → <span class="summary-highlight">pH &gt; 7</span> (Anion hydrolyzes → OH<sup>−</sup>)</li>
+          <li>Strong acid + Weak base → <span class="summary-highlight">pH &lt; 7</span> (Cation hydrolyzes → H<sup>+</sup>)</li>
+          <li>Weak acid + Weak base → Compare K<sub>a</sub> (cation) vs K<sub>b</sub> (anion). Larger wins.</li>
+        </ul>
+      </div>
+    </section>
+
+    <div class="summary-divider"></div>
+
+    <section class="section-block">
+      <h2><span class="num">S4</span>Buffers &amp; Titration</h2>
+
+      <div class="summary-block">
+        <h3>Buffers</h3>
+        <ul>
+          <li>Components: Weak acid + Conjugate base (or Weak base + Conj. acid)</li>
+          <li>Formula: <span class="summary-highlight">pH = pK<sub>a</sub> + log([A<sup>−</sup>]/[HA])</span></li>
+          <li>Capacity: Highest when [A<sup>−</sup>] = [HA] (pH = pK<sub>a</sub>)</li>
+          <li>Range: pK<sub>a</sub> ± 1</li>
+        </ul>
+      </div>
+
+      <div class="summary-block">
+        <h3>Titration Equivalence Points</h3>
+        <ul>
+          <li>Stoichiometry: <span class="summary-highlight">(M<sub>a</sub>V<sub>a</sub>)/a = (M<sub>b</sub>V<sub>b</sub>)/b</span></li>
+          <li>Strong/Strong: pH = 7</li>
+          <li>Weak Acid/Strong Base: pH &gt; 7 (Hydrolysis of A<sup>−</sup>)</li>
+          <li>Strong Acid/Weak Base: pH &lt; 7 (Hydrolysis of BH<sup>+</sup>)</li>
+          <li>Before Equiv: Buffer region (use Henderson-Hasselbalch)</li>
+          <li>At Equiv: Pure hydrolysis problem</li>
+          <li>After Equiv: Excess strong reagent dictates pH</li>
+        </ul>
+      </div>
+    </section>
+
+  </div>
+</main>
+
+<script>
+  const sidebar = document.getElementById('sidebar');
+  const toggleBtn = document.getElementById('sidebarToggle');
+  toggleBtn.addEventListener('click', () => {
+    sidebar.classList.toggle('collapsed');
+  });
+
+  const viewTabs = document.querySelectorAll('.view-tab');
+  const viewPanels = document.querySelectorAll('.view-panel');
+  const viewLabel = document.getElementById('viewLabel');
+  const labels = {
+    notes: 'Detailed study notes for exam preparation',
+    formulas: 'All formulas with meanings, variables, and usage',
+    summary: 'Ultra-condensed revision — last-minute study mode'
+  };
+
+  viewTabs.forEach(tab => {
+    tab.addEventListener('click', () => {
+      const view = tab.dataset.view;
+      viewTabs.forEach(t => t.classList.remove('active'));
+      tab.classList.add('active');
+      viewPanels.forEach(p => p.classList.remove('active'));
+      document.getElementById('view-' + view).classList.add('active');
+      viewLabel.textContent = labels[view];
+    });
+  });
+
+  const navItems = document.querySelectorAll('.nav-item');
+  const mainContent = document.getElementById('mainContent');
+
+  navItems.forEach(item => {
+    item.addEventListener('click', (e) => {
+      e.preventDefault();
+      const targetId = item.dataset.target;
+      const isNotesTarget = !!document.getElementById(targetId);
+      if (isNotesTarget) {
+        const notesView = document.getElementById('view-notes');
+        if (!notesView.classList.contains('active')) {
+          viewTabs.forEach(t => t.classList.remove('active'));
+          document.querySelector('[data-view="notes"]').classList.add('active');
+          viewPanels.forEach(p => p.classList.remove('active'));
+          notesView.classList.add('active');
+          viewLabel.textContent = labels.notes;
+        }
+      }
+
+      const target = document.getElementById(targetId);
+      if (target) {
+        target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+
+      if (window.innerWidth <= 768) {
+        sidebar.classList.add('collapsed');
+      }
+    });
+  });
+
+  const sections = document.querySelectorAll('.section-block[id], h3[id]');
+  const observerOptions = { root: null, rootMargin: '-80px 0px -60% 0px', threshold: 0 };
+  const activeNavState = new Set();
+
+  function setActiveNav() {
+    navItems.forEach(n => n.classList.remove('active'));
+    let bestMatch = null;
+    sections.forEach(sec => {
+      if (activeNavState.has(sec.id)) {
+        bestMatch = sec.id;
+      }
+    });
+    if (bestMatch) {
+      const matchItem = document.querySelector(`.nav-item[data-target="${bestMatch}"]`);
+      if (matchItem) {
+        matchItem.classList.add('active');
+        const parentSection = matchItem.closest('.nav-section > li');
+        if (parentSection) {
+          const parentLink = parentSection.querySelector(':scope > .nav-item');
+          if (parentLink && parentLink !== matchItem) {
+            parentLink.classList.add('active');
+          }
+        }
+      }
+    }
+  }
+
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        activeNavState.add(entry.target.id);
+      } else {
+        activeNavState.delete(entry.target.id);
+      }
+    });
+    setActiveNav();
+  }, observerOptions);
+
+  sections.forEach(sec => observer.observe(sec));
+
+  if (window.innerWidth <= 768) {
+    sidebar.classList.add('collapsed');
+  }
+</script>
+</body>
+</html>

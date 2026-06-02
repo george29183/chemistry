@@ -1,0 +1,656 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CHM092 - Chapter 1: Thermochemistry</title>
+<style>
+:root {
+  --sidebar-width: 300px;
+  --primary: #2c3e50;
+  --primary-light: #34495e;
+  --accent: #3498db;
+  --accent-hover: #2980b9;
+  --text-light: #ecf0f1;
+  --text-dark: #2c3e50;
+  --bg-main: #f8f9fa;
+  --card-bg: #ffffff;
+  --border: #e0e0e0;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  background-color: var(--bg-main);
+  color: var(--text-dark);
+  line-height: 1.6;
+}
+
+#sidebar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: var(--sidebar-width);
+  height: 100vh;
+  background-color: var(--primary);
+  color: var(--text-light);
+  overflow-y: auto;
+  transition: transform 0.3s ease;
+  z-index: 1000;
+  display: flex;
+  flex-direction: column;
+}
+
+#sidebar.collapsed {
+  transform: translateX(-100%);
+}
+
+#sidebar-header {
+  padding: 20px;
+  background-color: var(--primary-light);
+  border-bottom: 1px solid rgba(255,255,255,0.1);
+}
+
+#sidebar-header h2 {
+  font-size: 1.1rem;
+  margin-bottom: 5px;
+}
+
+#sidebar-header p {
+  font-size: 0.8rem;
+  opacity: 0.7;
+}
+
+.view-switcher {
+  display: flex;
+  padding: 10px;
+  gap: 5px;
+  background-color: rgba(0,0,0,0.2);
+}
+
+.view-btn {
+  flex: 1;
+  padding: 8px;
+  border: none;
+  background: transparent;
+  color: var(--text-light);
+  cursor: pointer;
+  border-radius: 4px;
+  font-size: 0.85rem;
+  transition: background 0.2s;
+}
+
+.view-btn.active {
+  background-color: var(--accent);
+  font-weight: bold;
+}
+
+.view-btn:hover:not(.active) {
+  background-color: rgba(255,255,255,0.1);
+}
+
+#nav-list {
+  list-style: none;
+  padding: 10px 0;
+  flex-grow: 1;
+}
+
+.nav-item {
+  padding: 10px 20px;
+  display: block;
+  color: var(--text-light);
+  text-decoration: none;
+  font-size: 0.9rem;
+  transition: all 0.2s;
+  border-left: 3px solid transparent;
+}
+
+.nav-item:hover {
+  background-color: rgba(255,255,255,0.05);
+  text-decoration: none;
+}
+
+.nav-item.active {
+  background-color: rgba(255,255,255,0.1);
+  border-left-color: var(--accent);
+  font-weight: bold;
+}
+
+#main-content {
+  margin-left: var(--sidebar-width);
+  padding: 30px;
+  transition: margin-left 0.3s ease;
+  max-width: 900px;
+}
+
+#main-content.expanded {
+  margin-left: 0;
+}
+
+#toggle-btn {
+  position: fixed;
+  top: 10px;
+  left: 10px;
+  z-index: 1001;
+  background-color: var(--accent);
+  color: white;
+  border: none;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  cursor: pointer;
+  font-size: 1.2rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+  transition: left 0.3s ease;
+}
+
+#toggle-btn.shifted {
+  left: var(--sidebar-width);
+}
+
+.view-container {
+  display: none;
+}
+
+.view-container.active {
+  display: block;
+}
+
+h1 {
+  color: var(--primary);
+  margin-bottom: 20px;
+  border-bottom: 2px solid var(--accent);
+  padding-bottom: 10px;
+}
+
+h2 {
+  color: var(--primary-light);
+  margin-top: 30px;
+  margin-bottom: 15px;
+  font-size: 1.5rem;
+}
+
+h3 {
+  color: var(--accent);
+  margin-top: 20px;
+  margin-bottom: 10px;
+  font-size: 1.2rem;
+}
+
+.card {
+  background: var(--card-bg);
+  border-radius: 8px;
+  padding: 20px;
+  margin-bottom: 20px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+  border-left: 4px solid var(--accent);
+}
+
+.card ul {
+  padding-left: 20px;
+  margin-top: 10px;
+}
+
+.card li {
+  margin-bottom: 8px;
+}
+
+.formula-box {
+  background: #eef7fc;
+  border: 1px solid #d6eaf8;
+  padding: 15px;
+  border-radius: 6px;
+  margin: 10px 0;
+  font-family: 'Courier New', Courier, monospace;
+}
+
+.formula-box .formula {
+  font-size: 1.2rem;
+  font-weight: bold;
+  color: var(--primary);
+  text-align: center;
+  margin-bottom: 10px;
+}
+
+.formula-details {
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  font-size: 0.9rem;
+}
+
+.formula-details strong {
+  color: var(--accent);
+}
+
+.summary-point {
+  background: #fffcf0;
+  border: 1px solid #fff3cd;
+  padding: 10px 15px;
+  border-radius: 4px;
+  margin-bottom: 8px;
+  font-size: 0.95rem;
+}
+
+</style>
+</head>
+<body>
+
+<button id="toggle-btn" class="shifted" onclick="toggleSidebar()">☰</button>
+
+<div id="sidebar">
+  <div id="sidebar-header">
+    <h2>CHM092 Chapter 1</h2>
+    <p>Thermochemistry</p>
+  </div>
+  
+  <div class="view-switcher">
+    <button class="view-btn active" onclick="switchView('notes')">Notes</button>
+    <button class="view-btn" onclick="switchView('formulas')">Formulas</button>
+    <button class="view-btn" onclick="switchView('summary')">Summary</button>
+  </div>
+
+  <ul id="nav-list">
+    <li><a href="#1-1" class="nav-item" data-section="1-1">1.1 Introduction to Thermochemistry</a></li>
+    <li><a href="#1-2" class="nav-item" data-section="1-2">1.2 System and Surroundings</a></li>
+    <li><a href="#1-3" class="nav-item" data-section="1-3">1.3 Exothermic & Endothermic</a></li>
+    <li><a href="#1-4" class="nav-item" data-section="1-4">1.4 Specific Heat Capacity</a></li>
+    <li><a href="#1-5" class="nav-item" data-section="1-5">1.5 Enthalpy & Calorimetry</a></li>
+    <li><a href="#1-6" class="nav-item" data-section="1-6">1.6 Enthalpy Changes</a></li>
+    <li><a href="#1-7" class="nav-item" data-section="1-7">1.7 Hess’s Law</a></li>
+    <li><a href="#1-8" class="nav-item" data-section="1-8">1.8 Born-Haber Cycle</a></li>
+  </ul>
+</div>
+
+<div id="main-content">
+
+  <!-- NOTES VIEW -->
+  <div id="view-notes" class="view-container active">
+    <h1>Chapter 1: Thermochemistry - Notes</h1>
+
+    <section id="notes-1-1" class="card">
+      <h2>1.1 Introduction to Thermochemistry</h2>
+      <h3>Forms of Energy</h3>
+      <ul>
+        <li><strong>Electrical:</strong> Kinetic energy from the flow of electrical charge.</li>
+        <li><strong>Thermal (Heat):</strong> Kinetic energy associated with molecular motion.</li>
+        <li><strong>Radiant (Light):</strong> Kinetic energy from atomic energy transitions.</li>
+        <li><strong>Nuclear:</strong> Potential energy within the nucleus of atoms.</li>
+        <li><strong>Chemical:</strong> Potential energy stored in the bonds and structure of molecules.</li>
+      </ul>
+      <h3>Units of Energy</h3>
+      <ul>
+        <li><strong>Joule (J):</strong> The SI unit of energy. 1 J = 1 kg·m²/s².</li>
+        <li><strong>Calorie (cal):</strong> Energy needed to raise the temperature of 1 g of water by 1°C. (1 cal = 4.184 J).</li>
+        <li><strong>Food Calorie (Cal):</strong> Equal to 1 kilocalorie (kcal).</li>
+      </ul>
+      <h3>Law of Conservation of Energy</h3>
+      <p>Energy cannot be created or destroyed, only transferred or converted from one form to another. The total energy of the universe is constant.</p>
+    </section>
+
+    <section id="notes-1-2" class="card">
+      <h2>1.2 System and Surroundings</h2>
+      <h3>Definitions</h3>
+      <ul>
+        <li><strong>System:</strong> The specific part of the universe being studied (the chemical reaction or process).</li>
+        <li><strong>Surroundings:</strong> Everything else that can exchange energy with the system.</li>
+      </ul>
+      <h3>Types of Systems</h3>
+      <ul>
+        <li><strong>Open System:</strong> Can exchange both matter and energy with surroundings (e.g., boiling water in an open pot).</li>
+        <li><strong>Closed System:</strong> Can exchange energy but not matter (e.g., sealed flask).</li>
+        <li><strong>Isolated System:</strong> Cannot exchange energy or matter (e.g., insulated thermos).</li>
+      </ul>
+      <h3>Energy Flow</h3>
+      <p>The internal energy change (ΔE) of a system is the sum of heat (q) absorbed and work (w) done on it: <strong>ΔE = q + w</strong>. For most chemical reactions, work is related to volume change against constant pressure: w = -PΔV.</p>
+    </section>
+
+    <section id="notes-1-3" class="card">
+      <h2>1.3 Exothermic and Endothermic Reactions</h2>
+      <h3>Exothermic Reactions</h3>
+      <ul>
+        <li>Release heat into the surroundings (ΔE < 0, ΔH < 0).</li>
+        <li>Surrounding temperature increases.</li>
+        <li><strong>Molecular View:</strong> The chemical potential energy of the products is lower than the reactants. The difference is released as heat.</li>
+      </ul>
+      <h3>Endothermic Reactions</h3>
+      <ul>
+        <li>Absorb heat from the surroundings (ΔE > 0, ΔH > 0).</li>
+        <li>Surrounding temperature decreases.</li>
+        <li><strong>Molecular View:</strong> Products have higher chemical potential energy than reactants. Thermal energy from surroundings is converted to chemical potential energy.</li>
+      </ul>
+      <h3>Key Summary</h3>
+      <p>Exothermic: T_surr ↑, q_surr +, ΔH −. Endothermic: T_surr ↓, q_surr −, ΔH +.</p>
+    </section>
+
+    <section id="notes-1-4" class="card">
+      <h2>1.4 Specific Heat Capacity</h2>
+      <h3>Heat vs. Temperature</h3>
+      <p><strong>Heat:</strong> The exchange of thermal energy between system and surroundings. <strong>Temperature:</strong> A measure of the average thermal energy. Heat flows from high to low temperature until thermal equilibrium is reached.</p>
+      <h3>Heat Capacity (C)</h3>
+      <p>The amount of heat required to raise an object's temperature by 1°C. It depends on the mass and the type of material. Units: J/°C. C = q / ΔT.</p>
+      <h3>Specific Heat Capacity (Cs)</h3>
+      <p>The amount of heat required to raise the temperature of 1 gram of a substance by 1°C. Units: J/(g·°C). Formula: q = m × Cs × ΔT.</p>
+      <h3>Water's High Specific Heat</h3>
+      <p>Water has a very high specific heat (~4.18 J/g·°C), meaning it can absorb a lot of heat without a large temperature increase. This makes it an excellent coolant and climate moderator.</p>
+    </section>
+
+    <section id="notes-1-5" class="card">
+      <h2>1.5 Enthalpy and Calorimetry</h2>
+      <h3>Enthalpy (H)</h3>
+      <p>The sum of a system's internal energy and the product of its pressure and volume (H = E + PV). It is a state function. At constant pressure, the change in enthalpy equals the heat exchanged (ΔH = q_p).</p>
+      <h3>Bomb Calorimetry (Constant Volume)</h3>
+      <p>Used to measure ΔE for combustion reactions. The calorimeter has a fixed volume (no PV work). q_cal = C_cal × ΔT. Since the calorimeter absorbs the heat released by the reaction: q_cal = -q_rxn.</p>
+      <h3>Coffee Cup Calorimetry (Constant Pressure)</h3>
+      <p>Used for aqueous reactions at atmospheric pressure, measuring ΔH. The solution absorbs the heat: q_soln = m × Cs × ΔT. If considering the cup: q = (m × Cs × ΔT) + (C_cal × ΔT). To find molar enthalpy: ΔH = q_rxn / n (moles of limiting reactant).</p>
+    </section>
+
+    <section id="notes-1-6" class="card">
+      <h2>1.6 Enthalpy Changes for Chemical Reactions</h2>
+      <h3>Properties of ΔH</h3>
+      <ul>
+        <li><strong>Extensive:</strong> Depends on the amount of reactants. Multiply reaction by n, multiply ΔH by n.</li>
+        <li><strong>Directional:</strong> Reversing a reaction changes the sign of ΔH.</li>
+      </ul>
+      <h3>Standard Enthalpy of Formation (ΔH°f)</h3>
+      <p>The enthalpy change when 1 mole of a compound is formed from its constituent elements in their standard states (1 atm, 25°C). For pure elements in their standard state, ΔH°f = 0.</p>
+      <h3>Standard Enthalpy of Combustion (ΔH°c)</h3>
+      <p>Heat released when 1 mole of a substance burns completely in oxygen. Always exothermic (ΔH°c < 0).</p>
+      <h3>Standard Enthalpy of Neutralization</h3>
+      <p>Heat change when 1 mole of H⁺ ions reacts with 1 mole of OH⁻ ions to form 1 mole of H₂O. For strong acids/bases, it's approximately -57.3 kJ/mol. For weak acids/bases, it is less exothermic because some energy is used to dissociate the weak acid/base.</p>
+      <h3>Bond & Atomization Enthalpies</h3>
+      <ul>
+        <li><strong>Bond Formation:</strong> Exothermic (releases energy).</li>
+        <li><strong>Bond Dissociation:</strong> Endothermic (requires energy).</li>
+        <li><strong>Atomization:</strong> Heat absorbed to form 1 mole of gaseous atoms from the element in its standard state (Endothermic).</li>
+      </ul>
+      <h3>Lattice & Solution Enthalpies</h3>
+      <ul>
+        <li><strong>Lattice Energy:</strong> Energy released when 1 mole of ionic solid forms from gaseous ions (Exothermic).</li>
+        <li><strong>Solution Enthalpy:</strong> Heat change when 1 mole of solute dissolves in a large excess of water. It involves breaking the lattice (endo) and hydrating the ions (exo).</li>
+      </ul>
+    </section>
+
+    <section id="notes-1-7" class="card">
+      <h2>1.7 Hess’s Law</h2>
+      <h3>Definition</h3>
+      <p>The overall enthalpy change for a reaction is the sum of the enthalpy changes for the individual steps, regardless of the pathway taken.</p>
+      <h3>Method 1: Summation of Thermochemical Equations</h3>
+      <p>Manipulate given equations to match the target equation:</p>
+      <ul>
+        <li>If an equation is reversed, change the sign of ΔH.</li>
+        <li>If an equation is multiplied by a factor, multiply ΔH by that factor.</li>
+        <li>Species not in the target equation must cancel out.</li>
+        <li>Look for unique species that appear only once to start the manipulation.</li>
+      </ul>
+      <h3>Method 2: Standard Enthalpies of Formation</h3>
+      <p>Use the formula: ΔH°rxn = Σ nΔH°f(products) − Σ nΔH°f(reactants). Ensure elements have ΔH°f = 0 and multiply values by stoichiometric coefficients.</p>
+    </section>
+
+    <section id="notes-1-8" class="card">
+      <h2>1.8 Lattice Energy and Born-Haber Cycle</h2>
+      <h3>Energetics of Ionic Bond Formation</h3>
+      <p>Ionization energy is endothermic; electron affinity is exothermic. Typically, IE > EA, so forming ions should be endothermic. However, the highly exothermic lattice energy makes the overall formation of ionic compounds exothermic.</p>
+      <h3>Born-Haber Cycle</h3>
+      <p>A hypothetical series of steps applying Hess's Law to determine the lattice energy of an ionic compound. It links the standard enthalpy of formation to atomization, ionization, electron affinity, and lattice energy.</p>
+      <h3>Key Components</h3>
+      <ul>
+        <li><strong>Ionization Energy (IE):</strong> Energy required to remove electrons from a gaseous atom (Endothermic).</li>
+        <li><strong>Electron Affinity (EA):</strong> Energy released when an electron is added to a gaseous atom (Exothermic).</li>
+      </ul>
+      <h3>Calculation Strategy</h3>
+      <p>ΔH°f = ΔH°atomization(metal) + ΔH°atomization(non-metal) + IE(total) + EA(total) + ΔH°lattice. Rearrange to solve for the unknown, usually Lattice Energy.</p>
+    </section>
+  </div>
+
+  <!-- FORMULAS VIEW -->
+  <div id="view-formulas" class="view-container">
+    <h1>Chapter 1: Thermochemistry - Formulas</h1>
+
+    <section id="formulas-1-2" class="card">
+      <h2>Energy & Work</h2>
+      <div class="formula-box">
+        <div class="formula">ΔE = q + w</div>
+        <div class="formula-details">
+          <strong>Meaning:</strong> Change in internal energy of a system.<br>
+          <strong>Variables:</strong> ΔE = change in internal energy; q = heat; w = work.<br>
+          <strong>When to use:</strong> Calculating total energy change, typically in constant volume scenarios or fundamental thermodynamics.
+        </div>
+      </div>
+      <div class="formula-box">
+        <div class="formula">w = -PΔV</div>
+        <div class="formula-details">
+          <strong>Meaning:</strong> Pressure-volume work done by/on the system.<br>
+          <strong>Variables:</strong> P = external pressure; ΔV = change in volume (V_final - V_initial).<br>
+          <strong>When to use:</strong> Reactions involving gas expansion/compression at constant pressure.
+        </div>
+      </div>
+    </section>
+
+    <section id="formulas-1-4" class="card">
+      <h2>Heat Capacity</h2>
+      <div class="formula-box">
+        <div class="formula">C = q / ΔT</div>
+        <div class="formula-details">
+          <strong>Meaning:</strong> Heat capacity of an object.<br>
+          <strong>Variables:</strong> C = heat capacity (J/°C); q = heat added; ΔT = temperature change.<br>
+          <strong>When to use:</strong> Relating heat and temperature change for a specific calorimeter or object.
+        </div>
+      </div>
+      <div class="formula-box">
+        <div class="formula">q = m × C<sub>s</sub> × ΔT</div>
+        <div class="formula-details">
+          <strong>Meaning:</strong> Heat exchange based on mass and specific heat capacity.<br>
+          <strong>Variables:</strong> q = heat (J); m = mass (g); C<sub>s</sub> = specific heat capacity (J/g·°C); ΔT = T_final - T_initial.<br>
+          <strong>When to use:</strong> Calculating heat absorbed/released by a substance (e.g., water in a coffee cup calorimeter).
+        </div>
+      </div>
+    </section>
+
+    <section id="formulas-1-5" class="card">
+      <h2>Calorimetry</h2>
+      <div class="formula-box">
+        <div class="formula">q<sub>cal</sub> = C<sub>cal</sub> × ΔT</div>
+        <div class="formula-details">
+          <strong>Meaning:</strong> Heat absorbed by a bomb calorimeter.<br>
+          <strong>Variables:</strong> q<sub>cal</sub> = heat absorbed; C<sub>cal</sub> = calorimeter constant; ΔT = temperature change.<br>
+          <strong>When to use:</strong> Bomb calorimetry (constant volume) to find heat of combustion.
+        </div>
+      </div>
+      <div class="formula-box">
+        <div class="formula">q<sub>rxn</sub> = -q<sub>cal</sub></div>
+        <div class="formula-details">
+          <strong>Meaning:</strong> Heat released by reaction equals heat absorbed by calorimeter.<br>
+          <strong>When to use:</strong> Finding reaction heat from calorimeter data.
+        </div>
+      </div>
+      <div class="formula-box">
+        <div class="formula">q<sub>total</sub> = (m × C<sub>s</sub> × ΔT) + (C<sub>cal</sub> × ΔT)</div>
+        <div class="formula-details">
+          <strong>Meaning:</strong> Total heat exchange in a coffee cup calorimeter (solution + cup).<br>
+          <strong>When to use:</strong> Constant pressure calorimetry when the cup absorbs measurable heat.
+        </div>
+      </div>
+      <div class="formula-box">
+        <div class="formula">ΔH = q<sub>rxn</sub> / n</div>
+        <div class="formula-details">
+          <strong>Meaning:</strong> Molar enthalpy of reaction.<br>
+          <strong>Variables:</strong> q<sub>rxn</sub> = total heat of reaction; n = moles of limiting reactant.<br>
+          <strong>When to use:</strong> Converting total heat measured in calorimetry to kJ/mol.
+        </div>
+      </div>
+    </section>
+
+    <section id="formulas-1-7" class="card">
+      <h2>Hess's Law</h2>
+      <div class="formula-box">
+        <div class="formula">ΔH°<sub>rxn</sub> = Σ n ΔH°<sub>f</sub>(products) − Σ n ΔH°<sub>f</sub>(reactants)</div>
+        <div class="formula-details">
+          <strong>Meaning:</strong> Standard enthalpy of reaction calculated from formation enthalpies.<br>
+          <strong>Variables:</strong> Σ = sum; n = stoichiometric coefficient; ΔH°<sub>f</sub> = standard enthalpy of formation.<br>
+          <strong>When to use:</strong> Calculating reaction enthalpy when given a table of standard formation enthalpies.
+        </div>
+      </div>
+    </section>
+
+    <section id="formulas-1-8" class="card">
+      <h2>Born-Haber Cycle</h2>
+      <div class="formula-box">
+        <div class="formula">ΔH°<sub>f</sub> = ΔH°<sub>atom</sub>(metal) + ΔH°<sub>atom</sub>(non-metal) + IE + EA + ΔH°<sub>lattice</sub></div>
+        <div class="formula-details">
+          <strong>Meaning:</strong> Hess's Law applied to the formation of an ionic compound.<br>
+          <strong>Variables:</strong> ΔH°<sub>f</sub> = enthalpy of formation; ΔH°<sub>atom</sub> = atomization energy; IE = total ionization energy; EA = total electron affinity; ΔH°<sub>lattice</sub> = lattice energy.<br>
+          <strong>When to use:</strong> Calculating Lattice Energy or Electron Affinity when other cycle values are known.
+        </div>
+      </div>
+      <div class="formula-box">
+        <div class="formula">ΔH°<sub>sol</sub> = ΔH°<sub>lattice</sub> + ΔH°<sub>hydration</sub></div>
+        <div class="formula-details">
+          <strong>Meaning:</strong> Enthalpy of solution is the sum of lattice breaking and ion hydration.<br>
+          <strong>When to use:</strong> Analyzing the thermodynamics of dissolving an ionic solid.
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- SUMMARY VIEW -->
+  <div id="view-summary" class="view-container">
+    <h1>Chapter 1: Thermochemistry - Exam Summary</h1>
+
+    <section id="summary-1-1" class="card">
+      <h2>1.1 & 1.2 Basics</h2>
+      <div class="summary-point">Energy: Capacity to do work. Types: Thermal, Chemical, Electrical, Nuclear, Radiant.</div>
+      <div class="summary-point">1 cal = 4.184 J. Food Calorie = 1 kcal.</div>
+      <div class="summary-point">Law of Conservation: Energy cannot be created/destroyed.</div>
+      <div class="summary-point">System: Reaction studied. Surroundings: Rest of universe exchanging energy.</div>
+      <div class="summary-point">Open = Mass + Heat exchange; Closed = Heat only; Isolated = Neither.</div>
+      <div class="summary-point">ΔE = q + w (w = -PΔV).</div>
+    </section>
+
+    <section id="summary-1-3" class="card">
+      <h2>1.3 Exo vs Endo</h2>
+      <div class="summary-point">Exothermic: Releases heat. ΔH < 0. T_surr ↑. Products lower energy than reactants.</div>
+      <div class="summary-point">Endothermic: Absorbs heat. ΔH > 0. T_surr ↓. Products higher energy than reactants.</div>
+    </section>
+
+    <section id="summary-1-4" class="card">
+      <h2>1.4 Specific Heat</h2>
+      <div class="summary-point">Heat flows High T → Low T until thermal equilibrium.</div>
+      <div class="summary-point">Heat Capacity C = q / ΔT (J/°C).</div>
+      <div class="summary-point">Specific Heat Capacity C_s = q / (m·ΔT) -> q = m·C_s·ΔT.</div>
+      <div class="summary-point">Water C_s ≈ 4.18 J/g·°C. High value = good coolant.</div>
+    </section>
+
+    <section id="summary-1-5" class="card">
+      <h2>1.5 Calorimetry</h2>
+      <div class="summary-point">Enthalpy H = E + PV. State function. ΔH = q at constant pressure.</div>
+      <div class="summary-point">Bomb Calorimeter: Constant volume. Measures ΔE. q_cal = C_cal × ΔT. q_rxn = -q_cal.</div>
+      <div class="summary-point">Coffee Cup Calorimeter: Constant pressure. Measures ΔH. q_soln = m·C_s·ΔT. ΔH = q_rxn / moles limiting.</div>
+    </section>
+
+    <section id="summary-1-6" class="card">
+      <h2>1.6 Reaction Enthalpies</h2>
+      <div class="summary-point">Extensive: Multiply reaction by n, multiply ΔH by n. Reverse reaction, change sign.</div>
+      <div class="summary-point">ΔH°f: Formation of 1 mol compound from standard state elements. Elements = 0 kJ/mol.</div>
+      <div class="summary-point">ΔH°c: Combustion of 1 mol substance in O2. Always exothermic (<0).</div>
+      <div class="summary-point">Neutralization: Strong acid + Strong base = -57.3 kJ/mol. Weak acid/base = less exothermic (energy used for dissociation). Polyprotic = average of steps.</div>
+      <div class="summary-point">Bond Formation = Exo. Bond Dissociation = Endo. Atomization = Endo.</div>
+      <div class="summary-point">Lattice Energy: Gas ions → Solid. Exo. Solution Energy = Lattice breaking (Endo) + Hydration (Exo).</div>
+    </section>
+
+    <section id="summary-1-7" class="card">
+      <h2>1.7 Hess's Law</h2>
+      <div class="summary-point">Overall ΔH is path-independent (sum of step ΔH values).</div>
+      <div class="summary-point">Method 1 (Equations): Manipulate to match target. Reverse = flip sign. Multiply = multiply ΔH. Cancel intermediates.</div>
+      <div class="summary-point">Method 2 (Formation): ΔH°rxn = Σ nΔH°f(products) - Σ nΔH°f(reactants).</div>
+    </section>
+
+    <section id="summary-1-8" class="card">
+      <h2>1.8 Born-Haber Cycle</h2>
+      <div class="summary-point">Applies Hess's Law to ionic compounds: ΔH°f = Atomization(metal) + Atomization(non-metal) + IE(total) + EA(total) + Lattice Energy.</div>
+      <div class="summary-point">Ionization Energy (IE): Remove e- from gas atom. Endothermic. (e.g., M⁺ → M²⁺ uses 1st + 2nd IE).</div>
+      <div class="summary-point">Electron Affinity (EA): Add e- to gas atom. Typically Exothermic.</div>
+      <div class="summary-point">Goal: Usually calculate Lattice Energy by rearranging the cycle equation.</div>
+    </section>
+  </div>
+
+</div>
+
+<script>
+  const sidebar = document.getElementById('sidebar');
+  const mainContent = document.getElementById('main-content');
+  const toggleBtn = document.getElementById('toggle-btn');
+  const navLinks = document.querySelectorAll('.nav-item');
+  const viewBtns = document.querySelectorAll('.view-btn');
+  const viewContainers = document.querySelectorAll('.view-container');
+
+  function toggleSidebar() {
+    sidebar.classList.toggle('collapsed');
+    mainContent.classList.toggle('expanded');
+    toggleBtn.classList.toggle('shifted');
+  }
+
+  function switchView(viewName) {
+    viewBtns.forEach(btn => btn.classList.remove('active'));
+    viewContainers.forEach(vc => vc.classList.remove('active'));
+    
+    document.querySelector(`.view-btn[onclick="switchView('${viewName}')"]`).classList.add('active');
+    document.getElementById(`view-${viewName}`).classList.add('active');
+    
+    window.scrollTo(0, 0);
+    updateActiveNav();
+  }
+
+  navLinks.forEach(link => {
+    link.addEventListener('click', function(e) {
+      const targetId = this.getAttribute('data-section');
+      const activeView = document.querySelector('.view-container.active');
+      const targetElement = activeView.querySelector(`#notes-${targetId}, #formulas-${targetId}, #summary-${targetId}`);
+      
+      if(targetElement) {
+        e.preventDefault();
+        targetElement.scrollIntoView({ behavior: 'smooth' });
+      }
+    });
+  });
+
+  const observerOptions = {
+    root: null,
+    rootMargin: '0px',
+    threshold: 0.1
+  };
+
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        const id = entry.target.id;
+        const sectionNum = id.split('-').slice(1).join('-');
+        updateActiveNav(sectionNum);
+      }
+    });
+  }, observerOptions);
+
+  function setupObservers() {
+    document.querySelectorAll('.view-container.active section[id]').forEach(section => {
+      observer.observe(section);
+    });
+  }
+
+  function updateActiveNav(activeId) {
+    navLinks.forEach(link => {
+      link.classList.remove('active');
+      if (!activeId) return;
+      
+      const linkSection = link.getAttribute('data-section');
+      if (linkSection === activeId) {
+        link.classList.add('active');
+      }
+    });
+  }
+
+  setupObservers();
+</script>
+</body>
+</html>

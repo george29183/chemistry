@@ -1,0 +1,634 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Chapter 2: Chemical Kinetics - Study Interface</title>
+<style>
+  :root {
+    --primary: #991B1B;
+    --secondary: #B91C1C;
+    --accent: #DC2626;
+    --bg: #f8f9fa;
+    --card-bg: #ffffff;
+    --text: #333333;
+    --border: #e0e0e0;
+    --sidebar-width: 280px;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  }
+
+  body {
+    background-color: var(--bg);
+    color: var(--text);
+    display: flex;
+    min-height: 100vh;
+  }
+
+  #sidebar {
+    width: var(--sidebar-width);
+    background-color: var(--primary);
+    color: white;
+    position: fixed;
+    top: 0;
+    left: 0;
+    height: 100vh;
+    overflow-y: auto;
+    transition: transform 0.3s ease;
+    z-index: 1000;
+    display: flex;
+    flex-direction: column;
+  }
+
+  #sidebar.collapsed {
+    transform: translateX(calc(-1 * var(--sidebar-width)));
+  }
+
+  .sidebar-header {
+    padding: 20px;
+    background-color: var(--secondary);
+    font-size: 1.2em;
+    font-weight: bold;
+    text-align: center;
+    border-bottom: 1px solid rgba(255,255,255,0.1);
+  }
+
+  .view-nav {
+    display: flex;
+    flex-direction: column;
+    padding: 15px 0;
+    border-bottom: 1px solid rgba(255,255,255,0.1);
+  }
+
+  .view-btn {
+    background: none;
+    border: none;
+    color: white;
+    text-align: left;
+    padding: 12px 20px;
+    cursor: pointer;
+    font-size: 1em;
+    transition: background 0.2s;
+  }
+
+  .view-btn:hover, .view-btn.active {
+    background-color: var(--accent);
+  }
+
+  .nav-list {
+    list-style: none;
+    padding: 10px 0;
+    flex-grow: 1;
+  }
+
+  .nav-item {
+    padding: 10px 20px;
+    display: block;
+    color: #ddd;
+    text-decoration: none;
+    font-size: 0.9em;
+    transition: background 0.2s, color 0.2s;
+    cursor: pointer;
+  }
+
+  .nav-item:hover {
+    background-color: rgba(255,255,255,0.1);
+    color: white;
+  }
+
+  .nav-item.active {
+    background-color: rgba(220, 38, 38, 0.3);
+    color: white;
+    border-left: 4px solid var(--accent);
+  }
+
+  .nav-h2 { padding-left: 30px; font-size: 0.85em; }
+  .nav-h3 { padding-left: 45px; font-size: 0.8em; color: #aaa; }
+
+  #main {
+    margin-left: var(--sidebar-width);
+    flex-grow: 1;
+    padding: 30px;
+    transition: margin-left 0.3s ease;
+    max-width: 900px;
+  }
+
+  #main.expanded {
+    margin-left: 0;
+  }
+
+  #toggle-btn {
+    position: fixed;
+    top: 10px;
+    left: 10px;
+    z-index: 1001;
+    background: var(--accent);
+    color: white;
+    border: none;
+    padding: 10px 15px;
+    border-radius: 5px;
+    cursor: pointer;
+    font-size: 1em;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+  }
+
+  .view-container {
+    display: none;
+  }
+
+  .view-container.active {
+    display: block;
+  }
+
+  h1, h2, h3 {
+    color: var(--primary);
+    margin-bottom: 15px;
+  }
+
+  h1 { font-size: 2em; border-bottom: 2px solid var(--accent); padding-bottom: 10px; margin-bottom: 30px; }
+  h2 { font-size: 1.5em; margin-top: 40px; }
+  h3 { font-size: 1.2em; margin-top: 25px; color: var(--secondary); }
+
+  .card {
+    background: var(--card-bg);
+    border-radius: 8px;
+    padding: 20px;
+    margin-bottom: 20px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+    border-left: 4px solid var(--accent);
+  }
+
+  .card p {
+    line-height: 1.6;
+    margin-bottom: 10px;
+  }
+
+  .card ul {
+    margin-left: 20px;
+    margin-bottom: 10px;
+    line-height: 1.6;
+  }
+
+  .formula-box {
+    background: #fdfdfd;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 15px;
+    margin: 15px 0;
+    font-family: "Courier New", Courier, monospace;
+    font-size: 1.1em;
+    text-align: center;
+    color: var(--primary);
+    font-weight: bold;
+  }
+
+  .formula-details {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    font-size: 0.9em;
+    color: var(--secondary);
+    margin-top: 10px;
+  }
+
+  .formula-details strong {
+    color: var(--accent);
+  }
+
+  .summary-point {
+    background: #FEF2F2;
+    padding: 10px 15px;
+    border-radius: 4px;
+    margin-bottom: 8px;
+    font-size: 0.95em;
+    line-height: 1.4;
+  }
+
+  @media (max-width: 768px) {
+    #sidebar { transform: translateX(calc(-1 * var(--sidebar-width))); }
+    #sidebar.mobile-open { transform: translateX(0); }
+    #main { margin-left: 0; }
+  }
+</style>
+</head>
+<body>
+
+<button id="toggle-btn">&#9776;</button>
+
+<nav id="sidebar">
+  <div class="sidebar-header">Ch 2: Chemical Kinetics</div>
+  <div class="view-nav">
+    <button class="view-btn active" onclick="switchView('notes')">A. Notes Page</button>
+    <button class="view-btn" onclick="switchView('formulas')">B. Formula Page</button>
+    <button class="view-btn" onclick="switchView('summary')">C. Summary Page</button>
+  </div>
+  <ul class="nav-list" id="nav-list">
+    <!-- Populated by JS -->
+  </ul>
+</nav>
+
+<main id="main">
+  
+  <!-- VIEW A: NOTES PAGE -->
+  <div id="view-notes" class="view-container active">
+    <h1>Chapter 2: Chemical Kinetics</h1>
+
+    <section id="sec-2-1">
+      <h2>2.1 Rates of Reaction</h2>
+      <div class="card">
+        <h3>Core Definitions</h3>
+        <p><strong>Chemical Kinetics</strong> is the study of how fast chemical reactions occur. It focuses on the speed at which reactants are consumed and products are formed.</p>
+        <p><strong>Reaction Rate</strong> is the change in concentration of a reactant or product per unit of time. It is always expressed as a positive value, even for reactants that are decreasing in concentration.</p>
+        <ul>
+          <li>Units: mol/L·s (or M/s, M s⁻¹)</li>
+          <li>Shorter reaction time = Higher rate</li>
+          <li>Longer reaction time = Lower rate</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <h3>Stoichiometry and Rate Expressions</h3>
+        <p>For a general reaction: <em>aA + bB → cC + dD</em></p>
+        <p>Because reactants decrease and products increase at different rates depending on their coefficients, we must divide the rate of change of each species by its stoichiometric coefficient to get a single, consistent reaction rate:</p>
+        <div class="formula-box">Rate = -(1/a)Δ[A]/Δt = -(1/b)Δ[B]/Δt = (1/c)Δ[C]/Δt = (1/d)Δ[D]/Δt</div>
+        <p><em>Note:</em> Reactants get a negative sign (because their concentration is falling), while products get a positive sign.</p>
+      </div>
+
+      <div class="card">
+        <h3>Average vs. Instantaneous Rate</h3>
+        <p><strong>Average Rate</strong> is calculated over a specific time interval (Δt). It changes depending on the interval chosen.</p>
+        <p><strong>Instantaneous Rate</strong> is the rate at one specific moment in time. It is determined by finding the slope of a tangent to the concentration-time curve at that exact point.</p>
+        <p>Reactions are fastest at the beginning (highest reactant concentration) and slow down as reactants are used up.</p>
+      </div>
+    </section>
+
+    <section id="sec-2-2">
+      <h2>2.2 Factors Affecting Rates of Reaction</h2>
+      <div class="card">
+        <h3>Collision Theory</h3>
+        <p>For a reaction to occur, reactant particles must collide. However, not all collisions cause a reaction. A collision must meet two criteria to be an <strong>Effective Collision</strong>:</p>
+        <ul>
+          <li><strong>Sufficient Energy:</strong> The collision must equal or exceed the Activation Energy (Ea), which is the minimum energy required to break bonds and initiate the reaction.</li>
+          <li><strong>Correct Orientation:</strong> The molecules must hit each other at the right angle/position for bond rearrangement.</li>
+        </ul>
+        <p>If a collision lacks energy or has the wrong orientation, it is an <strong>Ineffective Collision</strong> (no reaction occurs).</p>
+      </div>
+
+      <div class="card">
+        <h3>Key Factors Influencing Rate</h3>
+        <ul>
+          <li><strong>Temperature:</strong> Increasing temperature increases particle kinetic energy. They move faster, collide more frequently, and a larger fraction of collisions exceed Ea. (Rate roughly doubles for every 10°C rise).</li>
+          <li><strong>Concentration:</strong> Higher concentration means more particles in the same volume, leading to more frequent collisions.</li>
+          <li><strong>Pressure (Gases only):</strong> Increasing pressure forces gas particles closer together, effectively increasing their concentration and collision frequency.</li>
+          <li><strong>Surface Area (Solids only):</strong> Breaking a solid into smaller pieces increases the exposed surface area, allowing more particles to collide simultaneously with the other reactant.</li>
+          <li><strong>Catalyst:</strong> Provides an alternative reaction pathway with a lower Ea, allowing more collisions to be successful at the same temperature. It is not consumed in the reaction.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section id="sec-2-3">
+      <h2>2.3 Rate Law and Order of Reaction</h2>
+      <div class="card">
+        <h3>The Rate Law</h3>
+        <p>The Rate Law expresses the relationship between reaction rate and the concentrations of reactants. It must be determined experimentally; you cannot deduce it just by looking at the balanced equation.</p>
+        <p>For <em>aA + bB → products</em>, the rate law is:</p>
+        <div class="formula-box">Rate = k[A]ˣ[B]ʸ</div>
+        <ul>
+          <li><strong>k</strong> = Rate constant (varies with temperature).</li>
+          <li><strong>x, y</strong> = Reaction orders with respect to A and B (usually integers 0, 1, or 2).</li>
+          <li><strong>Overall Order</strong> = x + y</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <h3>Understanding Reaction Orders</h3>
+        <ul>
+          <li><strong>Zero Order (x=0):</strong> Rate = k[A]⁰ = k. The rate is completely independent of the concentration of A.</li>
+          <li><strong>First Order (x=1):</strong> Rate = k[A]¹. The rate is directly proportional to [A]. If [A] doubles, rate doubles.</li>
+          <li><strong>Second Order (x=2):</strong> Rate = k[A]². The rate is proportional to the square of [A]. If [A] doubles, rate quadruples (x4).</li>
+        </ul>
+      </div>
+    </section>
+
+    <section id="sec-2-4">
+      <h2>2.4 Methods to Determine Order of Reactions</h2>
+      <div class="card">
+        <h3>Method 1: Initial Rate Method</h3>
+        <p>Conduct multiple experiments keeping all but one reactant concentration constant. Compare the initial rates to find the exponents (orders) in the rate law.</p>
+        <ul>
+          <li>If doubling [A] causes rate to double → First order in A.</li>
+          <li>If doubling [A] causes rate to quadruple → Second order in A.</li>
+          <li>If changing [A] does not change rate → Zero order in A.</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <h3>Method 2: Integrated Rate Laws & Linear Plots</h3>
+        <p>By monitoring concentration over time, you can plot the data. The plot that yields a straight line reveals the reaction order:</p>
+        <ul>
+          <li><strong>Zero Order:</strong> Plot [A] vs. t gives a straight line. (Slope = -k)</li>
+          <li><strong>First Order:</strong> Plot ln[A] vs. t gives a straight line. (Slope = -k)</li>
+          <li><strong>Second Order:</strong> Plot 1/[A] vs. t gives a straight line. (Slope = k)</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <h3>Method 3: Half-Life (t₁/₂)</h3>
+        <p>Half-life is the time required for a reactant's concentration to drop to half its initial value.</p>
+        <ul>
+          <li><strong>Zero Order:</strong> t₁/₂ depends on initial concentration. (Shorter as reaction proceeds).</li>
+          <li><strong>First Order:</strong> t₁/₂ is constant (independent of [A]₀). e.g., Radioactive decay.</li>
+          <li><strong>Second Order:</strong> t₁/₂ depends on initial concentration and k. (Longer as reaction proceeds).</li>
+        </ul>
+      </div>
+    </section>
+
+    <section id="sec-2-5">
+      <h2>2.5 Relation Between Rate and Temperature</h2>
+      <div class="card">
+        <h3>Arrhenius Equation</h3>
+        <p>Temperature directly affects the rate constant (k). The Arrhenius equation quantifies this relationship:</p>
+        <div class="formula-box">k = A e<sup>(-Ea/RT)</sup></div>
+        <ul>
+          <li><strong>A (Frequency Factor):</strong> Represents the frequency of collisions and their correct orientation.</li>
+          <li><strong>Ea (Activation Energy):</strong> Minimum energy needed (J/mol).</li>
+          <li><strong>R (Gas Constant):</strong> 8.314 J/mol·K</li>
+          <li><strong>T (Temperature):</strong> Absolute temperature in Kelvin.</li>
+        </ul>
+        <p>As T increases, the exponent becomes less negative, so e gets larger, making k larger (faster reaction). Lowering Ea (via catalyst) also increases k.</p>
+      </div>
+
+      <div class="card">
+        <h3>Linear Form & Two-Point Form</h3>
+        <p>Taking the natural log of the Arrhenius equation gives a linear form useful for finding Ea from a plot of ln(k) vs. 1/T:</p>
+        <div class="formula-box">ln k = (-Ea/R)(1/T) + ln A</div>
+        <p>If you have rate constants at two different temperatures, you can eliminate A and calculate Ea directly:</p>
+        <div class="formula-box">ln(k₂/k₁) = (Ea/R) * (1/T₁ - 1/T₂)</div>
+      </div>
+    </section>
+
+    <section id="sec-2-6">
+      <h2>2.6 Reaction Mechanism</h2>
+      <div class="card">
+        <h3>Elementary Steps and Intermediates</h3>
+        <p>Most reactions do not happen in one single step. They occur via a sequence of simple steps called <strong>Elementary Steps</strong>, which together form the <strong>Reaction Mechanism</strong>.</p>
+        <ul>
+          <li><strong>Molecularity:</strong> Number of molecules reacting in an elementary step (Unimolecular = 1, Bimolecular = 2, Termolecular = 3 - rare).</li>
+          <li><strong>Intermediate:</strong> A species formed in one early step and consumed in a later step. It does not appear in the overall balanced equation.</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <h3>Rate-Determining Step (RDS)</h3>
+        <p>The overall reaction can only proceed as fast as its slowest elementary step. This is the <strong>Rate-Determining Step</strong>.</p>
+        <p>The rate law for the overall reaction is determined by the stoichiometry of the slow step (RDS).</p>
+        <ul>
+          <li>If the RDS contains an intermediate, you must substitute it using the equilibrium from a previous fast step.</li>
+          <li>For fast reversible steps: Rate of forward reaction = Rate of reverse reaction.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section id="sec-2-7">
+      <h2>2.7 Catalytic Kinetics</h2>
+      <div class="card">
+        <h3>How Catalysts Work</h3>
+        <p>A catalyst speeds up a reaction by providing a pathway with a lower Activation Energy (Ea). It does not change the amount of product formed, nor is it consumed in the reaction.</p>
+        <ul>
+          <li><strong>Homogeneous Catalysis:</strong> Catalyst and reactants are in the same phase (e.g., both in liquid solution).</li>
+          <li><strong>Heterogeneous Catalysis:</strong> Catalyst and reactants are in different phases (e.g., solid catalyst, gaseous reactants).</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <h3>Industrial & Biological Catalysts</h3>
+        <ul>
+          <li><strong>Haber Process:</strong> N₂ + 3H₂ → 2NH₃ (uses Fe/Al₂O₃/K₂O solid catalyst).</li>
+          <li><strong>Ostwald Process:</strong> NH₃ → HNO₃ (uses Pt-Rh gauze catalyst).</li>
+          <li><strong>Catalytic Converters:</strong> Convert CO/NO/hydrocarbons to CO₂/N₂/H₂O (uses solid metals like Pt/Pd/Rh).</li>
+          <li><strong>Enzymes:</strong> Biological catalysts (proteins) specific to biochemical reactions.</li>
+        </ul>
+      </div>
+    </section>
+  </div>
+
+  <!-- VIEW B: FORMULA PAGE -->
+  <div id="view-formulas" class="view-container">
+    <h1>Chapter 2: Formulas & Equations</h1>
+
+    <div class="card">
+      <h3>General Rate Expression</h3>
+      <div class="formula-box">Rate = -(1/a)Δ[A]/Δt = (1/c)Δ[C]/Δt</div>
+      <div class="formula-details">
+        <p><strong>Meaning:</strong> Calculates the unique reaction rate accounting for stoichiometric coefficients.</p>
+        <p><strong>Variables:</strong> a, c = stoichiometric coefficients; Δ[A] = change in reactant conc; Δ[C] = change in product conc; Δt = time interval.</p>
+        <p><strong>When to use:</strong> When relating the rate of consumption of one species to the rate of formation of another in a single reaction.</p>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Rate Law</h3>
+      <div class="formula-box">Rate = k[A]ˣ[B]ʸ</div>
+      <div class="formula-details">
+        <p><strong>Meaning:</strong> Relates reaction rate to the concentration of reactants raised to their reaction orders.</p>
+        <p><strong>Variables:</strong> k = rate constant (temperature dependent); [A],[B] = concentrations; x,y = reaction orders (experimental).</p>
+        <p><strong>When to use:</strong> To calculate rate at specific concentrations, or to determine the effect of changing concentration on the rate.</p>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Integrated Rate Law: Zero Order</h3>
+      <div class="formula-box">[A]ₜ = -kt + [A]₀</div>
+      <div class="formula-details">
+        <p><strong>Meaning:</strong> Concentration decreases linearly with time.</p>
+        <p><strong>Variables:</strong> [A]ₜ = conc at time t; [A]₀ = initial conc; k = rate constant; t = time.</p>
+        <p><strong>When to use:</strong> When plot of [A] vs t is a straight line, or to find time for [A] to drop to a certain value in a zero-order system.</p>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Integrated Rate Law: First Order</h3>
+      <div class="formula-box">ln[A]ₜ = -kt + ln[A]₀</div>
+      <div class="formula-details">
+        <p><strong>Meaning:</strong> The natural log of concentration decreases linearly with time.</p>
+        <p><strong>Variables:</strong> [A]ₜ = conc at time t; [A]₀ = initial conc; k = rate constant; t = time.</p>
+        <p><strong>When to use:</strong> When plot of ln[A] vs t is straight, or calculating time for radioactive/first-order decay.</p>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Integrated Rate Law: Second Order</h3>
+      <div class="formula-box">1/[A]ₜ = kt + 1/[A]₀</div>
+      <div class="formula-details">
+        <p><strong>Meaning:</strong> The inverse of concentration increases linearly with time.</p>
+        <p><strong>Variables:</strong> [A]ₜ = conc at time t; [A]₀ = initial conc; k = rate constant; t = time.</p>
+        <p><strong>When to use:</strong> When plot of 1/[A] vs t is straight, or finding time for concentration drop in second-order systems.</p>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Half-Life Formulas</h3>
+      <div class="formula-box">0th: t₁/₂ = [A]₀ / 2k<br>1st: t₁/₂ = 0.693 / k<br>2nd: t₁/₂ = 1 / (k[A]₀)</div>
+      <div class="formula-details">
+        <p><strong>Meaning:</strong> Time for reactant to reduce by half.</p>
+        <p><strong>Variables:</strong> [A]₀ = initial conc; k = rate constant.</p>
+        <p><strong>When to use:</strong> Quick estimation of decay time. Note: Only 1st order has a constant half-life independent of initial concentration.</p>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Arrhenius Equation</h3>
+      <div class="formula-box">k = A e<sup>(-Ea/RT)</sup></div>
+      <div class="formula-details">
+        <p><strong>Meaning:</strong> Relates rate constant to temperature and activation energy.</p>
+        <p><strong>Variables:</strong> k = rate constant; A = frequency factor; Ea = activation energy (J/mol); R = 8.314 J/mol·K; T = Temp (K).</p>
+        <p><strong>When to use:</strong> To find k at a new temperature, or calculate Ea.</p>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Arrhenius Linear & Two-Point Form</h3>
+      <div class="formula-box">ln k = (-Ea/R)(1/T) + ln A<br>ln(k₂/k₁) = (Ea/R)(1/T₁ - 1/T₂)</div>
+      <div class="formula-details">
+        <p><strong>Meaning:</strong> Linear form for graphical analysis; Two-point form eliminates the 'A' factor.</p>
+        <p><strong>Variables:</strong> Same as above. Subscripts 1 and 2 denote two different sets of conditions.</p>
+        <p><strong>When to use:</strong> Linear form for finding Ea from slope of ln(k) vs 1/T. Two-point form when you know k at two different temperatures.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- VIEW C: SUMMARY PAGE -->
+  <div id="view-summary" class="view-container">
+    <h1>Chapter 2: Ultra-Condensed Summary</h1>
+
+    <div class="card">
+      <h3>2.1 & 2.2 Rates & Factors</h3>
+      <div class="summary-point">Rate = Δ[conc] / Δt (always positive, reactants negative sign, divide by coefficients).</div>
+      <div class="summary-point">Instantaneous Rate = slope of tangent on conc vs time graph. Fastest at t=0.</div>
+      <div class="summary-point">Effective Collision = Sufficient Energy (≥Ea) + Correct Orientation.</div>
+      <div class="summary-point">Rate ↑ if: Temp ↑, Conc ↑, Pressure (gas) ↑, Surface Area (solid) ↑, Catalyst added.</div>
+    </div>
+
+    <div class="card">
+      <h3>2.3 & 2.4 Rate Law & Orders</h3>
+      <div class="summary-point">Rate = k[A]ˣ[B]ʸ. Orders (x,y) are found EXPERIMENTALLY, not from balanced equation.</div>
+      <div class="summary-point">0th Order: Rate = k. [A] vs t is linear.</div>
+      <div class="summary-point">1st Order: Rate = k[A]. ln[A] vs t is linear. Half-life is constant (0.693/k).</div>
+      <div class="summary-point">2nd Order: Rate = k[A]². 1/[A] vs t is linear.</div>
+    </div>
+
+    <div class="card">
+      <h3>2.5 Temperature Dependence</h3>
+      <div class="summary-point">Arrhenius: k = A e<sup>(-Ea/RT)</sup>. Temp ↑ means k ↑.</div>
+      <div class="summary-point">Plot ln k vs 1/T: Slope = -Ea/R.</div>
+      <div class="summary-point">Two-point form: ln(k₂/k₁) = (Ea/R)(1/T₁ - 1/T₂). Use when comparing two temperatures.</div>
+    </div>
+
+    <div class="card">
+      <h3>2.6 & 2.7 Mechanism & Catalysis</h3>
+      <div class="summary-point">Mechanism = sequence of elementary steps. Intermediates formed then consumed (not in overall eq).</div>
+      <div class="summary-point">Rate-Determining Step (RDS) = slowest step. Determines overall rate law.</div>
+      <div class="summary-point">If RDS contains intermediate, substitute it using equilibrium from a prior fast step (Rate_fwd = Rate_rev).</div>
+      <div class="summary-point">Catalyst ↓ Ea (increases k) but is regenerated. Does not change products.</div>
+      <div class="summary-point">Homogeneous = same phase; Heterogeneous = different phase; Enzymes = biological.</div>
+    </div>
+  </div>
+
+</main>
+
+<script>
+  const sidebar = document.getElementById('sidebar');
+  const main = document.getElementById('main');
+  const toggleBtn = document.getElementById('toggle-btn');
+  const navList = document.getElementById('nav-list');
+  const viewBtns = document.querySelectorAll('.view-btn');
+  const viewContainers = document.querySelectorAll('.view-container');
+  const isMobile = window.matchMedia("(max-width: 768px)");
+
+  // Build Sidebar Nav dynamically
+  function buildNav() {
+    const sections = document.querySelectorAll('#view-notes section');
+    sections.forEach(sec => {
+      const h2 = sec.querySelector('h2');
+      if (!h2) return;
+      
+      const liSec = document.createElement('li');
+      const aSec = document.createElement('a');
+      aSec.className = 'nav-item nav-h2';
+      aSec.href = `#${sec.id}`;
+      aSec.innerText = h2.innerText;
+      aSec.onclick = (e) => { if(isMobile.matches) sidebar.classList.remove('mobile-open'); };
+      liSec.appendChild(aSec);
+      navList.appendChild(liSec);
+
+      const h3s = sec.querySelectorAll('.card h3');
+      h3s.forEach(h3 => {
+        const h3Id = h3.innerText.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
+        h3.id = h3Id;
+        const liSub = document.createElement('li');
+        const aSub = document.createElement('a');
+        aSub.className = 'nav-item nav-h3';
+        aSub.href = `#${h3Id}`;
+        aSub.innerText = h3.innerText;
+        aSub.onclick = (e) => { if(isMobile.matches) sidebar.classList.remove('mobile-open'); };
+        liSub.appendChild(aSub);
+        navList.appendChild(liSub);
+      });
+    });
+  }
+  buildNav();
+
+  // Toggle Sidebar
+  toggleBtn.addEventListener('click', () => {
+    if (isMobile.matches) {
+      sidebar.classList.toggle('mobile-open');
+    } else {
+      sidebar.classList.toggle('collapsed');
+      main.classList.toggle('expanded');
+    }
+  });
+
+  // Switch Views
+  function switchView(viewName) {
+    viewContainers.forEach(vc => vc.classList.remove('active'));
+    document.getElementById(`view-${viewName}`).classList.add('active');
+    
+    viewBtns.forEach(btn => btn.classList.remove('active'));
+    event.target.classList.add('active');
+
+    // Hide/Show nav list based on view
+    if (viewName === 'notes') {
+      navList.style.display = 'block';
+    } else {
+      navList.style.display = 'none';
+    }
+    window.scrollTo(0,0);
+  }
+
+  // Active nav highlighting on scroll
+  const observerOptions = {
+    root: null,
+    rootMargin: '0px',
+    threshold: 0.2
+  };
+
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        document.querySelectorAll('.nav-item').forEach(nav => nav.classList.remove('active'));
+        const activeLink = document.querySelector(`.nav-item[href="#${entry.target.id}"]`);
+        if (activeLink) activeLink.classList.add('active');
+      }
+    });
+  }, observerOptions);
+
+  document.querySelectorAll('#view-notes section, #view-notes h3').forEach(sec => {
+    observer.observe(sec);
+  });
+</script>
+
+</body>
+</html>
